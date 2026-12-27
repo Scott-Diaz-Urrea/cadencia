@@ -92,14 +92,15 @@ F3.iniciar=function(){
  const giro=(a,b,s)=>V3(-(b.y-a.y)*s,(b.x-a.x)*s,0),HB=PZ.homX,CD=10.5,{ua:UA,fa:FA}=LARGO;
 
  const BOCABAJO={birddog:1,flexion:1,pica:1,plancha:1,femtumbado:1},SENTADO={jalon:1,latmaq:1,hombromaq:1,pecdeck:1,abduc:1};
- const ZMANO={encoge:27,frontal:20,frances:17,birddog:18,subida:27,crunchpolea:9,goblet:7,tricepsalto:6,triceps:9,crunch:13,remosentado:6,facepull:8,muerto:27,rumano:26,banca:36,remobarra:30,militar:27,piernas:24,remoinv:32,plancha:16,crunchmaq:18,sentadilla:38,hack:23,thrust:30,hiper:10,nordico:12,extcuad:25,femsentado:25,prensa:24,femtumbado:20,fondos:27,flexion:27,pica:27,remomaq:19,pressmaq:22,curlmaq:19,tricmaq:19,inclinado:27,gemelo:27,granjero:27,zancada:27,bulgara:27,prensahor:23,tricpress:26,fondosasis:27,patada:15,curl:23,curlincl:25,brazorecto:20,puente:27};
- const ZCODO={frances:19,crunchpolea:20,tricpress:29,fondosasis:29,patada:22,flexion:34,pica:36,banca:46,inclinado:42,militar:24,facepull:46,remoinv:42,sentadilla:30,hack:30,pressmaq:36,crunch:34,crunchmaq:26,remobarra:34,tricepsalto:17,goblet:17,remosentado:22,remomaq:24,plancha:20,triceps:20,tricmaq:19,curlmaq:19};
+ const ZMANO={inclsmith:36,encoge:27,frontal:20,frances:17,birddog:18,subida:27,crunchpolea:9,goblet:7,tricepsalto:6,triceps:9,crunch:13,remosentado:6,facepull:8,muerto:27,rumano:26,banca:36,remobarra:30,militar:27,piernas:24,remoinv:32,plancha:16,crunchmaq:18,sentadilla:38,hack:23,thrust:30,hiper:10,nordico:12,extcuad:25,femsentado:25,prensa:24,femtumbado:20,fondos:27,flexion:27,pica:27,remomaq:19,pressmaq:22,curlmaq:19,tricmaq:19,inclinado:27,gemelo:27,granjero:27,zancada:27,bulgara:27,prensahor:23,tricpress:26,fondosasis:27,patada:15,curl:23,curlincl:25,brazorecto:20,puente:27};
+ const ZCODO={inclsmith:45,frances:19,crunchpolea:20,tricpress:29,fondosasis:29,patada:22,flexion:34,pica:36,banca:46,inclinado:42,militar:24,facepull:46,remoinv:42,sentadilla:30,hack:30,pressmaq:36,crunch:34,crunchmaq:26,remobarra:34,tricepsalto:17,goblet:17,remosentado:22,remomaq:24,plancha:20,triceps:20,tricmaq:19,curlmaq:19};
  const REST={remomanc:1,remomochila:1};
  // Hacia dónde apunta el pulgar: define el agarre (prono, supino o neutro)
  const AF={encoge:1,subida:1,prensahor:1,tricpress:1,fondosasis:1,granjero:1,zancada:1,bulgara:1,gemelo:1,remomanc:1,fondos:1,prensa:1,extcuad:1,femsentado:1},ARRIBA={remosentado:1,remomaq:1,facepull:1,plancha:1,cruce:1,pecdeck:1},SUP={curl:1,curlincl:1,curlmaq:1};
- const MANO={birddog:'plana',planchalat:'plana',crunch:'suelta',nordico:'suelta',hiper:'suelta',lumbarmaq:'suelta',goblet:'suelta',tricepsalto:'suelta',flexion:'plana',pica:'plana',puente:'plana'};
- function pulgar(e,l,J){const a=e.an;if(MOV[a].front){if(a==='aperturas')return J.up.clone();return ARRIBA[a]?V3(0,1,0):/lateral|latmaq|pajaro|abduc/.test(a)?V3(0,0,1):V3(-l,0,0)}
-  if(e.id==='sentadillalibre')return V3(0,1,0);if(a==='frances'||e.id==='martillo'){const j=J.tm;return giro(j[0],j[1],1)}if(a==='crunchpolea')return J.up.clone().negate();if(a==='goblet')return V3(-1,.2,-l*.5);if(a==='hiper'||a==='lumbarmaq')return V3(J.up.x,J.up.y,0);if(e.id==='gemelomaq')return V3(0,0,-l);return AF[a]&&!e.an.startsWith('thr')?V3(1,0,0):ARRIBA[a]?V3(0,1,0):V3(0,0,SUP[a]?l:-l)}
+ const MANO={tricpoleaalto:'puno',birddog:'plana',planchalat:'plana',crunch:'suelta',nordico:'suelta',hiper:'suelta',lumbarmaq:'suelta',goblet:'suelta',tricepsalto:'suelta',flexion:'plana',pica:'plana',puente:'plana'};
+ function pulgar(e,l,J){const a=e.an;if(e.id==='jalonneutro')return V3(0,0,-1);if(MOV[a].front){if(a==='aperturas')return J.up.clone();return ARRIBA[a]?V3(0,1,0):/lateral|latmaq|pajaro|abduc/.test(a)?V3(0,0,1):V3(-l,0,0)}
+  if(e.id==='sentadillalibre')return V3(0,1,0);if(a==='frances'||NEUTRO[e.id]){const j=J.tm;return giro(j[0],j[1],1)}if(a==='crunchpolea')return J.up.clone().negate();if(a==='goblet')return V3(-1,.2,-l*.5);if(a==='hiper'||a==='lumbarmaq')return V3(J.up.x,J.up.y,0);if(e.id==='gemelomaq')return V3(0,0,-l);return AF[a]&&!e.an.startsWith('thr')?V3(1,0,0):ARRIBA[a]?V3(0,1,0):V3(0,0,SUP[a]?l:-l)}
+ const NEUTRO={martillo:1,triccuerda:1,tricpoleaalto:1,curlcuerda:1};
  const ANCHO={sentadilla:[17,17],goblet:[18,17],muerto:[13,13],hack:[13,13],prensa:[15,14],thrust:[13,13]};
 // Los omóplatos acompañan: adelante o arriba al estirar, atrás o abajo al contraer
  const ESC={remomaq:[3.5,-2.5],remosentado:[4,-2.5],remobarra:[3,-2.5],remomanc:[3.5,-2.5],remoinv:[3,-2],facepull:[2.5,-2]},ESCV={jalon:[3.5,-1.5],dominada:[3.5,-1.5],domasis:[3.5,-1.5]};
@@ -115,9 +116,9 @@ F3.iniciar=function(){
    const hip=V3(0,180-P.hip[1]-off,e.an==='pajaro'?-22:0),up=V3(0,c,s);J.hip=hip;J.up=up;J.fr=V3(0,-s,c);J.off=off;const sh=hip.clone().addScaledVector(up,LARGO.t);J.sc=sh;
    for(const l of[1,-1]){
     const sho=sh.clone().add(V3(l*HB,ESCV[e.an]?mz(...ESCV[e.an],k):0,0)),g=q=>V3(l*(q[0]-120+HB-17),180-q[1]-off,sho.z);let co,ma;
-    if(e.an==='pecdeck'||e.an==='cruce'){const th=rad(mz(8,e.an==='cruce'?108:100,k)),f=e.an==='cruce'?rad(mz(-6,40,k)):0,r=e.an==='cruce'?56:54;ma=sho.clone().add(V3(l*r*Math.cos(th)*Math.cos(f),-r*Math.sin(f)-(f?0:2),r*Math.sin(th)*Math.cos(f)));if(l*ma.x<5)ma.x=l*5;[co,ma]=ik3(sho,ma,UA,FA,V3(l*.8,-.5,e.an==='cruce'?-.6:-.3))}
+    if(e.an==='pecdeck'||e.an==='cruce'){const th=rad(mz(8,e.an==='cruce'?108:100,k)),f=e.id==='cruceb'?rad(mz(40,-10,k)):e.an==='cruce'?rad(mz(-6,40,k)):0,r=e.an==='cruce'?56:54;ma=sho.clone().add(V3(l*r*Math.cos(th)*Math.cos(f),-r*Math.sin(f)-(e.an==='cruce'?0:2),r*Math.sin(th)*Math.cos(f)));if(l*ma.x<5)ma.x=l*5;[co,ma]=ik3(sho,ma,UA,FA,V3(l*.8,-.5,e.an==='cruce'?-.6:-.3))}
     else if(M2.A.a){const PP=solo&&l<0?pose(M2,0):P;co=g(PP.codo);ma=g(PP.mano);if(e.an==='lateral'||e.an==='latmaq'){co.z+=5;ma.z+=11}if(solo&&l>0){ma.z+=8}}
-    else{const h=g(P.mano);h.z+=e.an==='jalon'?13:e.an==='abduc'?16:dom?3:4;const b=M2.eb||[-1,.3];[co,ma]=ik3(sho,h,UA,FA,V3(l*b[0],-b[1],e.an==='jalon'||dom?-.35:.35))}
+    else{const h=g(P.mano);if(e.id==='jalonneutro')h.x=l*7;h.z+=e.an==='jalon'?13:e.an==='abduc'?16:dom?3:4;const b=M2.eb||[-1,.3];[co,ma]=ik3(sho,h,UA,FA,V3(l*b[0],-b[1],e.an==='jalon'||dom?-.35:.35))}
     const cd=hip.clone().add(V3(l*CD,0,0));let ro,to;
     if(sen){const a=e.an==='abduc'?rad(mz(5,40,k)):rad(10);ro=cd.clone().add(V3(l*42*Math.sin(a),0,42*Math.cos(a)));to=ro.clone().add(V3(0,-42.5,2))}
     else if(e.an==='aperturas')[ro,to]=ik3(cd,V3(l*19,6,46),42,42,V3(0,1,.4));
@@ -134,8 +135,8 @@ F3.iniciar=function(){
   if(e.an==='lumbarmaq'||e.an==='crunchpolea'){const b=e.an==='lumbarmaq'?W(pose(M2,1).sho,0).sub(W(pose(M2,1).hip,0)).normalize():W(pose(M2,0).sho,0).sub(W(pose(M2,0).hip,0)).normalize();J.upP=b.lerp(J.up,.4).normalize();J.frP=V3(J.upP.y,-J.upP.x,0)}
   const toe2=M2.toe||[P.tob[0]+13,P.tob[1]+4],an=ANCHO[e.an]||[11,12];
   for(const l of[1,-1]){
-   const jun=e.id==='cerrada',zh=jun?10:ZMANO[e.an]??20,zc=jun?25:ZCODO[e.an]??Math.max(HB+2,zh-2),sho=W(P.sho,l*HB);if(ESC[e.an]&&!(REST[e.id]&&l<0))sho.addScaledVector(J.fr,mz(...ESC[e.an],k));if(e.an==='encoge')sho.addScaledVector(J.up,mz(-1.5,7,k)).addScaledVector(J.fr,-1);let co=W(P.codo,l*zc),ma=W(P.mano,l*zh),mf=null;
-   if(e.id==='bancasmith')ma.x=-32;if(e.an==='encoge')ma.y=sho.y-57.5;
+   const jun=e.id==='cerrada',zh=jun?10:ZMANO[e.id]??ZMANO[e.an]??20,zc=jun?25:ZCODO[e.id]??ZCODO[e.an]??Math.max(HB+2,zh-2),sho=W(P.sho,l*HB);if(ESC[e.an]&&!(REST[e.id]&&l<0))sho.addScaledVector(J.fr,mz(...ESC[e.an],k));if(e.an==='encoge')sho.addScaledVector(J.up,mz(-1.5,7,k)).addScaledVector(J.fr,-1);let co=W(P.codo,l*zc),ma=W(P.mano,l*zh),mf=null;
+   const xs={bancasmith:-32,inclsmith:-29,rumanosmith:3}[e.id];if(xs)ma.x=xs;if(e.id==='triccuerda')ma.z=l*mz(7,15,k);if(e.id==='curlcuerda')ma.z=l*10;if(e.an==='encoge')ma.y=sho.y-57.5;
    if(e.an==='sentadilla'){ma=sh.clone().addScaledVector(J.fr,-10.5).addScaledVector(J.up,4).setZ(l*zh);[co,ma]=ik3(sho,ma,UA,FA,V3(0,-1,l*.35).addScaledVector(J.fr,-.5))}
    else if(e.id==='gemelomaq'){ma=sho.clone().add(V3(27,2,l*2));[co,ma]=ik3(sho,ma,UA,FA,V3(0,-1,l*.4))}
    else if(e.id==='sentadillalibre'){const a=rad(mz(4,-72,k));ma=sho.clone().add(V3(56*Math.cos(a),56*Math.sin(a),l*-3));[co,ma]=ik3(sho,ma,UA,FA,V3(0,-1,l*.6))}
@@ -156,6 +157,8 @@ F3.iniciar=function(){
     if(e.id==='prensauna'){[ro,to]=ik3(cd,V3(cd.x+58,8,-14),42,42,V3(0,1,0));toe=to.clone().add(V3(13,-4,0))}}
    // Arrodillado: el empeine queda en el suelo
    if(e.an==='birddog'||e.an==='crunchpolea'){const s=e.an==='birddog'?1:-1;let a=0;if(s>0&&l<0){a=k;const w=rad(mz(-90,3,k)),v=rad(mz(0,2,k));ro=cd.clone().add(V3(42*Math.cos(w),42*Math.sin(w),0));to=ro.clone().add(V3(42*Math.cos(v),42*Math.sin(v),0))}toe=to.clone().add(V3(s*mz(12.5,7,a),mz(-3.5,-11,a),0))}
+   // Gemelo en prensa: la rodilla queda casi recta y la punta del pie mueve la plataforma
+   if(e.id==='gemeloprensa'){const q=Math.SQRT1_2,w=rad(mz(-16,34,k)),x=14*Math.sin(w),y=14*Math.cos(w);[ro,to]=ik3(cd,V3(33,88,l*12),42,42,V3(-.3,1,0));toe=to.clone().add(V3((x-y)*q,(x+y)*q,l*2));if(l>0)J.base=to.clone().add(V3((x-4.2-26)*q,(x-4.2+26)*q,0))}
    if(e.an==='subida'&&l<0){const u=Math.min(1,k*1.25),x=mz(-22,3,suave(u)),y=mz(7,41,suave(Math.min(1,u*1.5)))+9*Math.sin(Math.PI*u);[ro,to]=ik3(cd,V3(x,y,-11),42,42,V3(1,0,0));toe=to.clone().add(V3(13,-4-6*Math.sin(Math.PI*u),0))}
    // Paseo: paso completo por ciclo; el pie apoyado retrocede y el otro avanza por el aire
    if(e.an==='granjero'){const u=(k+(l>0?0:.5))%1,a=u<.6,q=a?0:(u-.6)/.4,x=a?mz(15,-15,u/.6):mz(-15,15,suave(q)),y=a?6+(u>.42?(u-.42)*30:0):6+5.4*(1-q)+8*Math.sin(Math.PI*q);[ro,to]=ik3(cd,V3(cd.x+x,y,l*11),42,42,V3(1,0,0));toe=to.clone().add(V3(13,a?2-y:-5+3*q,l*2))}
@@ -202,7 +205,7 @@ F3.iniciar=function(){
  const mf=(c,o=1)=>new T.MeshBasicMaterial({color:new T.Color(c).convertSRGBToLinear(),depthTest:false,transparent:true,opacity:o}),AZ=mf(0x0b63f6),BL=mf(0xffffff,.92),TE=mf(0x0b63f6,.95);
  function trazar(e){via.traverse(x=>x.geometry?.dispose());via.clear();punta=[];bola=camino=null;if(!e||e.seg||e.noan)return;
   const JJ=Array.from({length:19},(_,i)=>joints(e,i/18)),n=e.an==='pecdeck'||e.an==='cruce'?[0,1]:e.an==='birddog'?[1]:[0],op=['ma','to','ro','sho','hip'],len=k=>{let s=0;for(let i=1;i<19;i++)s+=q0(JJ[i],k,0).distanceTo(q0(JJ[i-1],k,0));return s};
-  let k=op[0],m=len(k);for(const o of op.slice(1)){const x=len(o);if(x>m*1.12){m=x;k=o}}if(/^(abduc)$/.test(e.an))k='ro';if(/crunch|lumbarmaq|hiper|^dom|fondos|flexion|pica|remoinv/.test(e.an))k='sho';if(/thrust|puente|subida/.test(e.an))k='hip';if(e.an==='birddog')k='to';if(/gemelo/.test(e.an))k='hip';if(/zancada|bulgara|goblet/.test(e.an))k='hip';m=len(k);if(m<5)return;
+  let k=op[0],m=len(k);for(const o of op.slice(1)){const x=len(o);if(x>m*1.12){m=x;k=o}}if(/^(abduc)$/.test(e.an))k='ro';if(/crunch|lumbarmaq|hiper|^dom|fondos|flexion|pica|remoinv/.test(e.an))k='sho';if(/thrust|puente|subida/.test(e.an))k='hip';if(e.an==='birddog')k='to';if(/gemelo/.test(e.id))k=e.id==='gemeloprensa'?'toe':'hip';if(/zancada|bulgara|goblet/.test(e.an))k='hip';m=len(k);if(m<5)return;
   const fr=MOV[e.an].front,lado=fr&&!n[1]?[0,1]:n;camino={k,fr};
   if(e.an==='birddog')lado.push(0);for(const i of lado){if(e.id==='lateralpolea'&&i)continue;const l=i?-1:1,des=fr?V3(k==='hip'?l*26:k==='sho'?l*24:/aperturas|pajaro/.test(e.an)?0:l*7,0,/pecdeck|cruce/.test(e.an)?0:9):V3(0,0,k==='hip'||k==='sho'?24:k==='ma'?9:12),kk=e.an==='birddog'&&!i?'ma':k,pt=J=>q0(J,kk,i).clone().add(des);
    const C=new T.CatmullRomCurve3(JJ.map(pt)),L=C.getLength();if(L<5)continue;const g=Math.min(1.5,L/14+.5),pone=(c,r,m,o)=>{const x=new T.Mesh(new T.TubeGeometry(c,40,r,8),m);x.renderOrder=o;via.add(x)};pone(C,g+.8,BL,8);pone(C,g,AZ,9);
@@ -210,15 +213,22 @@ F3.iniciar=function(){
  }
  const q0=(J,k,i)=>k==='hip'?J.hip:J.lados[i][k];
  let sube=true;const flecha=v=>{sube=v;for(const p of punta)p.visible=p.userData.f===(+v)};
- function usar(e){mal=null;cerca=false;act=e;modo='ej';armar(e);trazar(e);flecha(e.st!=='e');pintarMus(e.m);ponMano(MANO[e.an]||'puno');if(e.bw&&e.an==='goblet')ponMano('suelta');az0=rad(e.id==='pecdeckinv'?150:VISTA[e.an]??(MOV[e.an].front?-24:32));enc=encuadre(e,az0);arr=0;ultK=-1;az=az0}
+ function usar(e){mal=null;cerca=ajus=false;act=e;modo='ej';armar(e);trazar(e);flecha(e.st!=='e');pintarMus(e.m);ponMano(MANO[e.id]||MANO[e.an]||'puno');if(e.bw&&e.an==='goblet')ponMano('suelta');az0=rad(e.id==='pecdeckinv'?150:VISTA[e.an]??(MOV[e.an].front?-24:32));enc=encuadre(e,az0);arr=0;ultK=-1;az=az0}
  // Vistas fijas: 'lado', 'frente', 'atras' o la recomendada
  F3.ver=v=>{if(modo!=='ej')return;cerca=v==='cerca';const f=MOV[act.an].front,g={lado:f?-90:0,frente:f?0:78,atras:f?180:-102}[v];const b=g===undefined?rad(act.id==='pecdeckinv'?150:VISTA[act.an]??(f?-24:32)):rad(g);az0=b;arr=0;enc=encuadre(act,az0);actualiza(Math.max(0,ultK));sucio=true};
  const aro=[0,1].map(()=>{const q=new T.Group;for(const[r,w,m,o]of[[9,1.7,mf(0xffffff,.9),20],[9,1,mf(0xe0142c),21]]){const x=new T.Mesh(new T.TorusGeometry(r,w,10,40),m);x.renderOrder=o;q.add(x)}q.visible=false;S.add(q);return q});
- const actualiza=k=>{const J=mal?yerra(act,k):joints(act,k);vestir(J);mover?.(J,k);uK.value=act.seg?.6:k;aro.forEach((q,i)=>{const p=mal&&J.foco?.[i];q.visible=!!p;if(p)q.position.copy(p)});via.visible=!mal};
+// Números amarillos sobre lo que se ajusta en la máquina
+ const marcas=[0,1,2,3].map(i=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.beginPath();x.arc(64,64,58,0,7);x.fillStyle='#111';x.fill();x.beginPath();x.arc(64,64,50,0,7);x.fillStyle='#ffc31f';x.fill();x.fillStyle='#111';x.font='bold 76px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,64,69);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;const q=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));q.renderOrder=30;q.visible=false;S.add(q);return q});
+ const TAPA={extcuad:112,femsentado:112,femtumbado:112,remomaq:122,crunchmaq:116,tricpress:112,pressmaq:104,curlmaq:112,jalon:176}; // el cuerpo tapa el pasador: el número va más arriba en la misma torre
+ let ajus=false;const busca=n=>{let o=null;equipo.traverse(x=>{if(!o&&x.name===n)o=x});return o&&o.getWorldPosition(V3(0,0,0))};
+ function ancla(t,J){const j=J.lados[0],H=(a,f)=>J.hip.clone().addScaledVector(J.up,a).addScaledVector(J.fr,f);return t==='as'?busca('perilla')||H(-14,6):t==='re'?H(46,-17):t==='ro'?j.to.clone().add(V3(0,3,0)):t==='mu'?j.ro.clone().add(V3(-4,12,0)):t==='ro3'?j.ro.clone():t==='co'?j.co.clone():t==='ho'?j.sho.clone():t==='ma'?j.ma.clone():t==='pl'?j.toe.clone():t==='pe'?H(34,17):t==='es'?H(38,-14):t==='ca'?J.hip.clone():t==='pi'?(p=>{if(!p)return j.ma.clone();if(TAPA[act.an])p.y=TAPA[act.an];return p})(busca('pasador')):busca(t)||j.ma.clone()}
+ const marcar=J=>{const l=ajus&&act&&AJU[act.id]||[];marcas.forEach((q,i)=>{q.visible=!!l[i];if(l[i]){equipo.updateMatrixWorld(true);q.position.copy(ancla(l[i][0],J));q.scale.setScalar(enc?Math.max(enc.w,enc.h)*.075:13)}})};
+ F3.ajuste=v=>{ajus=!!v;if(modo==='ej')actualiza(Math.max(0,ultK));sucio=true};
+ const actualiza=k=>{const J=mal?yerra(act,k):joints(act,k);vestir(J);mover?.(J,k);uK.value=act.seg?.6:k;aro.forEach((q,i)=>{const p=mal&&J.foco?.[i];q.visible=!!p;if(p)q.position.copy(p)});via.visible=!mal&&!ajus;marcar(J)};
  // Muestra un error común (tipo:grados) o, sin tipo, vuelve a la forma correcta
  F3.mal=t=>{if(modo!=='ej')return;mal=t||null;actualiza(Math.max(0,ultK));sucio=true};
  F3.poner=(e,k)=>{if(modo!=='ej'||act!==e)usar(e);if(k!==ultK){if(ultK>=0&&k!==ultK)flecha(k>ultK);ultK=k;actualiza(k);sucio=true}};
- let ultM={};F3.anatomia=m=>{ultM=m;uK.value=.6;mal=null;aro.forEach(q=>q.visible=false);if(modo!=='an'){armar(null);trazar(null);act=null;modo='an';ponMano('suelta');vestir(anatomia());az0=rad(/dorsal|espalda|lumbar|gluteo|isquios|gemelo|triceps|delP/.test(Object.keys(m))?205:24);enc=encuadre(null,0);arr=0}pintarMus(m);const k=Object.keys(m)[0];if(k)az0=rad(/dorsal|espalda|lumbar|gluteo|isquios|gemelo|triceps|delP/.test(k)?205:24),arr=0;sucio=true};
+ let ultM={};F3.anatomia=m=>{ultM=m;uK.value=.6;mal=null;ajus=false;marcas.forEach(q=>q.visible=false);aro.forEach(q=>q.visible=false);if(modo!=='an'){armar(null);trazar(null);act=null;modo='an';ponMano('suelta');vestir(anatomia());az0=rad(/dorsal|espalda|lumbar|gluteo|isquios|gemelo|triceps|delP/.test(Object.keys(m))?205:24);enc=encuadre(null,0);arr=0}pintarMus(m);const k=Object.keys(m)[0];if(k)az0=rad(/dorsal|espalda|lumbar|gluteo|isquios|gemelo|triceps|delP/.test(k)?205:24),arr=0;sucio=true};
  F3.montar=h=>{if(host===h)return;host=h;h.append(lienzo);h.classList.add('con3d');sucio=true;if(!raf)raf=requestAnimationFrame(lazo)};
  F3.soltar=()=>{host=null;cancelAnimationFrame(raf);raf=0;lienzo.remove()};
  F3.pose=joints;
@@ -237,11 +247,11 @@ F3.iniciar=function(){
  const fotos={},guardado=new T.Group;let rt=null,lz=null;
  F3.mini=(e,lado=300,k=null)=>{const c=e.id+lado+'/'+k;if(fotos[c])return fotos[c];
   if(!rt||rt.width!==lado){rt?.dispose();rt=new T.WebGLRenderTarget(lado,lado,{samples:4,encoding:T.sRGBEncoding});lz=document.createElement('canvas');lz.width=lz.height=lado}
-  const g={act,modo,az0,arr,ultK,az,enc,mover,manoAct,mal,cerca};if(equipo.children.length)guardado.add(...equipo.children.slice());
+  const g={act,modo,az0,arr,ultK,az,enc,mover,manoAct,mal,cerca,ajus};if(equipo.children.length)guardado.add(...equipo.children.slice());
   usar(e);if(k===null)via.visible=false;else flecha(k===1?e.st!=='e':k===0?e.st==='e':true),via.visible=k===(e.st==='e'?0:1);actualiza(k??(e.st==='e'?.35:.7));via.visible=k!==null&&k===(e.st==='e'?0:1);S.userData.piso.visible=k!==null;camara(1,az0,enc,1);const px=new Uint8Array(lado*lado*4);R.setRenderTarget(rt);R.clear();R.render(S,cam);R.readRenderTargetPixels(rt,0,0,lado,lado,px);R.setRenderTarget(null);S.userData.piso.visible=true;
   const x=lz.getContext('2d',{willReadFrequently:true}),im=x.createImageData(lado,lado),q=im.data;for(let y=0;y<lado;y++)for(let i=0;i<lado;i++){const a=((lado-1-y)*lado+i)*4,b=(y*lado+i)*4,al=px[a+3],f=al?255/al:0;q[b]=px[a]*f;q[b+1]=px[a+1]*f;q[b+2]=px[a+2]*f;q[b+3]=al}x.putImageData(im,0,0);const u=fotos[c]=lz.toDataURL('image/webp',.86);
-  equipo.clear();if(guardado.children.length)equipo.add(...guardado.children.slice());({act,modo,az0,arr,ultK,az,enc,mover,mal,cerca}=g);
-  via.visible=!mal;trazar(modo==='ej'?act:null);flecha(sube);if(modo==='ej'){ponMano(g.manoAct);pintarMus(act.m);actualiza(Math.max(0,ultK))}else if(modo==='an'){ponMano('suelta');pintarMus(ultM);vestir(anatomia())}sucio=true;return u};
- F3.foto=(e,k,lado=480,giroG,err,ce)=>{usar(e);mal=err||null;cerca=!!ce;if(giroG||ce){if(giroG)az0=rad(+giroG);enc=encuadre(e,az0)}actualiza(k);R.setPixelRatio(1);R.setSize(lado,lado,false);camara(1,az0,enc,1);aro.forEach(q=>q.quaternion.copy(cam.quaternion));R.render(S,cam);return lienzo.toDataURL('image/webp',.9)}; // para revisar poses
+  equipo.clear();if(guardado.children.length)equipo.add(...guardado.children.slice());({act,modo,az0,arr,ultK,az,enc,mover,mal,cerca,ajus}=g);
+  via.visible=!mal&&!ajus;trazar(modo==='ej'?act:null);flecha(sube);if(modo==='ej'){ponMano(g.manoAct);pintarMus(act.m);actualiza(Math.max(0,ultK))}else if(modo==='an'){ponMano('suelta');pintarMus(ultM);vestir(anatomia())}sucio=true;return u};
+ F3.foto=(e,k,lado=480,giroG,err,ce,aj)=>{usar(e);ajus=!!aj;mal=err||null;cerca=!!ce;if(giroG||ce){if(giroG)az0=rad(+giroG);enc=encuadre(e,az0)}actualiza(k);R.setPixelRatio(1);R.setSize(lado,lado,false);camara(1,az0,enc,1);aro.forEach(q=>q.quaternion.copy(cam.quaternion));R.render(S,cam);return lienzo.toDataURL('image/webp',.9)}; // para revisar poses
  pintarMus({});return F3.listo=true;
 };

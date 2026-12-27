@@ -1,6 +1,6 @@
 // node pruebas.js
 const fs=require('fs'),assert=require('assert');
-const L=new Function('module',fs.readFileSync(__dirname+'/datos.js','utf8')+fs.readFileSync(__dirname+'/logica.js','utf8')+fs.readFileSync(__dirname+'/energia.js','utf8')+fs.readFileSync(__dirname+'/maquinas.js','utf8')+';return {...module.exports,MAL,MOV,V,EJ,EQ,ART,porId,PRIN}')({});
+const L=new Function('module',fs.readFileSync(__dirname+'/datos.js','utf8')+fs.readFileSync(__dirname+'/logica.js','utf8')+fs.readFileSync(__dirname+'/energia.js','utf8')+fs.readFileSync(__dirname+'/maquinas.js','utf8')+';return {...module.exports,MAL,AJU,MOV,V,EJ,EQ,ART,porId,PRIN}')({});
 let n=0,peor={};const eqs=[['maquinas'],['poleas','maquinas'],['cuerpo'],[],['mancuernas'],['mancuernas','banco'],['fija'],Object.keys(L.EQ)];
 for(const objetivo of['hipertrofia','fuerza','grasa','resistencia'])for(const nivel of[0,1,2])for(const dias of[2,3,4,5,6])for(const minutos of[30,45,60,75,90])for(const equipo of eqs)for(const molestias of[[],['rodilla'],['hombro'],['lumbar','rodilla']]){
  const p={objetivo,nivel,dias,minutos,equipo,molestias},r=L.crearRutina(p);n++;
@@ -61,6 +61,7 @@ const pri=q=>L.EJ.map(e=>[e.id,L.puntos(e,q)]).filter(x=>x[1]).sort((a,b)=>b[1]-
 for(const[q,id]of Object.entries({mariposa:'pecdeck','pec deck':'pecdeck','máquina abductora':'abduc',aductora:'aduc','lat pulldown':'jalon','polea alta':'jalon','prensa 45':'prensa','leg extension':'extcuad','silla romana':'hiper',predicador:'curlmaq','máquina de abdominales':'crunchmaq','press de pecho':'pressmaq','hack squat':'hack',pantorrilla:'gemelo','máquina de hombro':'hombromaq'}))assert(pri(q).slice(0,4).includes(id),q+' → '+pri(q));
 for(const e of L.EJ)assert(L.ALIAS[e.id],e.id);
 for(const e of L.EJ)assert(L.MOV[e.an]&&L.V[e.v],e.id);
+for(const e of L.EJ)if(e.eq.includes('maquinas')&&e.id!=='hiper'&&e.id!=='prensauna')assert(L.AJU[e.id],'sin ajuste '+e.id);for(const id in L.AJU)assert(L.porId[id]&&L.AJU[id].length<5&&L.AJU[id].every(x=>x.length===3),id);
 for(const id in L.MAL)for(const i in L.MAL[id]){assert(L.porId[id]?.err[i],id+' '+i);assert(/^(valgo|talon|curva|balanceo|cadsube|cadera|codos|encoge|adelanta|codoadel|pelvis|cuello|corto)(:-?\d+)?$/.test(L.MAL[id][i]))}
 for(const id in L.SF)assert(L.porId[id],'Smart Fit: '+id);
 for(const[q,id]of[['09','prensa'],['9','prensa'],['n° 21','pecdeck'],['61','fondosasis'],['41','crunchmaq'],['gravitron','dominadaasis'],['multipower','smith']])assert(pri(q).slice(0,3).includes(id),q+' → '+pri(q));assert(!pri('09').includes('hack'));
