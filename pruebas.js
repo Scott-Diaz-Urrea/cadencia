@@ -62,7 +62,7 @@ for(const[q,id]of Object.entries({mariposa:'pecdeck','pec deck':'pecdeck','máqu
 for(const e of L.EJ)assert(L.ALIAS[e.id],e.id);
 for(const e of L.EJ)assert(L.MOV[e.an]&&L.V[e.v],e.id);
 for(const e of L.EJ)if(e.eq.includes('maquinas')&&e.id!=='hiper'&&e.id!=='prensauna')assert(L.AJU[e.id],'sin ajuste '+e.id);for(const id in L.AJU)assert(L.porId[id]&&L.AJU[id].length<5&&L.AJU[id].every(x=>x.length===3),id);
-for(const id in L.MAL)for(const i in L.MAL[id]){assert(L.porId[id]?.err[i],id+' '+i);assert(/^(valgo|talon|curva|balanceo|cadsube|cadera|codos|encoge|adelanta|codoadel|pelvis|cuello|corto)(:-?\d+)?$/.test(L.MAL[id][i]))}
+for(const id in L.MAL)for(const i in L.MAL[id]){assert(L.porId[id]?.err[i],id+' '+i);assert(/^(valgo|talon|curva|balanceo|cadsube|cadera|codos|encoge|adelanta|codoadel|pelvis|cuello|corto|rodillas|gira|gpelvis|lado|aleja|linea|dobla|estira|quiebra)(:-?\d+)?$/.test(L.MAL[id][i]))}
 for(const id in L.SF)assert(L.porId[id],'Smart Fit: '+id);
 for(const[q,id]of[['09','prensa'],['9','prensa'],['n° 21','pecdeck'],['61','fondosasis'],['41','crunchmaq'],['gravitron','dominadaasis'],['multipower','smith']])assert(pri(q).slice(0,3).includes(id),q+' → '+pri(q));assert(!pri('09').includes('hack'));
 {const it={id:'fondosasis',s:3,lo:6,hi:10,rir:2},S=(kg,...r)=>[{f:'2026-01-01',t:0,ej:[{id:'fondosasis',sets:r.map(x=>({kg,r:x}))}]}];assert.equal(L.sugerir(it,S(40,10,10,10)).kg,37.5);assert.equal(L.sugerir(it,S(40,5,4,4)).kg,42.5);assert.equal(L.sugerir(it,S(40,8,8,7)).kg,40);assert.equal(L.sugerir(it,S(2,10,10,10)).kg,0);assert.equal(L.sugerir(it,[]).kg,null)}
