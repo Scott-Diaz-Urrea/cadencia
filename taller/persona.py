@@ -139,6 +139,25 @@ def suav(x,n):
         for i in bl:q[i]=x[i]*.4+x[list(vec[i])].mean(0)*.6
         x=q
     return x
+# pesos de hombro, axila y cadera repartidos para que la piel no se quiebre al subir el brazo o sentarse
+zonaS=WM[:,[c(x+s_) for x in('clav','ua0') for s_ in'LR']].sum(1)*(1-WM[:,c('cabeza')])*(1-WM[:,c('cuello')])
+zonaC=WM[:,[c(x+s_) for x in('glu','mu0') for s_ in'LR']].sum(1)
+def expande(z,n):
+    z=(z>.12).astype(float)
+    return suav(z,n)
+mz_=np.clip(expande(zonaS,4)+.7*expande(zonaC,3),0,1)
+WS=WM.copy()
+for _ in range(9):
+    q=WS.copy()
+    for i in bl:
+        if mz_[i]>.05:q[i]=WS[i]*(1-.55*mz_[i])+WS[list(vec[i])].mean(0)*.55*mz_[i]
+    WS=q
+# el centro del cuerpo sigue simétrico y no mezcla pierna izquierda con derecha
+for s_,sg in(('L',1),('R',-1)):
+    cc=[c(x+s_) for x in('glu','mu0','mu1','clav','ua0')]
+    for i in bl:
+        if V[i][0]*sg<-.6:WS[i][cc]=0
+WM[bl]=WS[bl]/WS[bl].sum(1)[:,None]
 GAN={'pecho':1.1,'delA':1.15,'delL':1.35,'delP':1.1,'dorsal':1.25,'espalda':.6,'biceps':1.15,'triceps':1.2,'antebrazo':.5,'cuads':1.0,'isquios':.7,'gluteo':.5,'gemelo':.8}
 g_=suav(np.array([GAN.get(MU[int(m)],0)*w for m,w in MM]),3)
 fija=np.array([WM[i][[c('cabeza'),c('manoL'),c('manoR'),c('pieL'),c('pieR'),c('dedosL'),c('dedosR')]].sum()+.6*WM[i][c('cuello')] for i in range(N)])
@@ -186,7 +205,7 @@ def cshort(i):
     p=A['V'][i];w=A['W'][i]
     if w[[c(x+s) for x in('ua0','ua1','fa0','fa1','mano') for s in'LR']].sum()>.3:return-5
     ab=p[2]+.7
-    return min(hy+10.5+ab*-.06-p[1],p[1]-(hy-21+.12*(abs(p[0])-10)))
+    return min(hy+10.5+(ab*-.06 if ab>0 else min(3.2,-ab*.3))-p[1],p[1]-(hy-21+.12*(abs(p[0])-10)))
 def cpelo(i):
     p=A['V'][i]
     if A['W'][i][c('cabeza')]<.55:return-5

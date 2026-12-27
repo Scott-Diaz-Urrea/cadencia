@@ -68,4 +68,8 @@ for(const[q,id]of[['09','prensa'],['9','prensa'],['n° 21','pecdeck'],['61','fon
 {const it={id:'fondosasis',s:3,lo:6,hi:10,rir:2},S=(kg,...r)=>[{f:'2026-01-01',t:0,ej:[{id:'fondosasis',sets:r.map(x=>({kg,r:x}))}]}];assert.equal(L.sugerir(it,S(40,10,10,10)).kg,37.5);assert.equal(L.sugerir(it,S(40,5,4,4)).kg,42.5);assert.equal(L.sugerir(it,S(40,8,8,7)).kg,40);assert.equal(L.sugerir(it,S(2,10,10,10)).kg,0);assert.equal(L.sugerir(it,[]).kg,null)}
 assert.equal(L.revisa({tipo:'maquina',ids:['nada','prensa'],confianza:'x',nombre:'<b>P'}).ids[0],'prensa');assert.equal(L.revisa({tipo:'maquina',ids:['prensa'],nombre:'<b>P'}).nombre,'bP');assert(!L.revisa({tipo:'otro',ids:['prensa']}).equipo);assert(!L.revisa({ids:[],nuevo:{n:'x'}}).equipo);
 {const e=L.armaEj('m-1',{n:'Belt squat',pt:'rodilla',mov:'hack',musculos:{cuads:1,gluteo:.5,x:1},art:['rodilla','z'],pre:'a',paso:['uno'],err:['e'],k:'c'});assert.deepEqual(e.m,{cuads:1,gluteo:.5});assert.deepEqual(e.j,['rodilla']);assert(!e.noan);assert.deepEqual(L.armaEj('m-1',JSON.parse(JSON.stringify(e))).paso,e.paso)}
+// Máquinas de discos y cardio: se encuentran por su nombre y el cardio no entra a la rutina de fuerza
+for(const[q,id]of Object.entries({'remo t':'remot','remo alto':'remoalto','high row':'remoalto','low row':'remobajo','remadora':'remoergo','gemelo sentado':'gemelosent','belt squat':'beltsquat','trotadora':'trotadora','silla capitan':'capitana','remo a una mano':'remouna'}))assert(pri(q).slice(0,3).includes(id),q+' → '+pri(q));
+assert(pri('remo').length>=14);
+for(const e of L.EJ)if(e.car){assert(e.met>2&&e.seg&&e.cic&&e.pt==='cardio');assert(L.alternativas(e.id,{},false).every(x=>x.car))}else assert(!L.alternativas(e.id,{},false).some(x=>x.car),e.id);
 console.log('ok');

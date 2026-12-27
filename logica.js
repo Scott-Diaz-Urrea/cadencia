@@ -27,7 +27,7 @@ function posible(e,p){return conEquipo(e,p)&&!e.j.some(k=>(p.molestias||[]).incl
 // Repeticiones, reserva (RIR) y descanso según objetivo y tipo de ejercicio
 function receta(e,p,principal){
  const o=p.objetivo;let r,rir,des;
- if(e.seg){r=e.seg;rir=2;des=60}
+ if(e.seg){r=e.seg;rir=e.car?4:2;des=60}
  else if(o==='fuerza'&&principal&&e.k==='c'&&!e.bw){r=p.nivel?[3,5]:[5,6];rir=2;des=180}
  else if(o==='resistencia'){r=[15,25];rir=2;des=60}
  else if(e.k==='c'){r=e.bw?[6,15]:[6,10];rir=2;des=120}
@@ -37,11 +37,11 @@ function receta(e,p,principal){
  return{lo:r[0],hi:r[1],rir,des};
 }
 const segRep=e=>e.T.reduce((a,b)=>a+b,0);
-const unil=e=>['bulgara','zancada','puente','gemelo','gemelolibre','remomanc','remomochila','lateralpolea','prensauna','patada','subida','birddog','planchalateral'].includes(e.id);
-function minEj(it){const e=porId[it.id],tr=(e.seg?(it.lo+it.hi)/2:(it.lo+it.hi)/2*segRep(e))*(unil(e)?2:1);return it.s*(tr+it.des+10)/60+1}
+const unil=e=>['bulgara','zancada','puente','gemelo','gemelolibre','remomanc','remomochila','lateralpolea','prensauna','patada','subida','birddog','planchalateral','remouna','gluteomaq','femuna','zancadasmith','torso'].includes(e.id);
+function minEj(it){const e=porId[it.id],tr=(e.seg?(it.lo+it.hi)/2*(e.car?60:1):(it.lo+it.hi)/2*segRep(e))*(unil(e)?2:1);return it.s*(tr+it.des+10)/60+1}
 const minDia=d=>Math.round(6+d.ej.reduce((a,x)=>a+minEj(x),0));
 
-function volumen(dias){const v={};for(const k in MUS)v[k]=0;for(const d of dias)for(const it of d.ej){const e=porId[it.id];if(e)for(const k in e.m)v[k]+=e.m[k]*it.s}return v}
+function volumen(dias){const v={};for(const k in MUS)v[k]=0;for(const d of dias)for(const it of d.ej){const e=porId[it.id];if(e&&!e.car)for(const k in e.m)v[k]+=e.m[k]*it.s}return v}
 
 function crearRutina(p){
  const usados={},faltan=new Set,nombres={};
@@ -82,7 +82,7 @@ const metaSeries=p=>p.nivel===0?6:10;
 
 function alternativas(id,p,filtro=true){
  const e=porId[id];const pri=Object.keys(e.m).filter(k=>e.m[k]===1);
- return EJ.filter(x=>x.id!==id&&(!filtro||posible(x,p))).map(x=>{const com=pri.filter(k=>x.m[k]===1).length;return[x,(x.pt===e.pt?3:0)+com*2/pri.length]}).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+ return EJ.filter(x=>x.id!==id&&!x.car===!e.car&&(!filtro||posible(x,p))).map(x=>{const com=pri.filter(k=>x.m[k]===1).length;return[x,(x.pt===e.pt?3:0)+com*2/pri.length]}).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
 }
 
 // Epley: solo es razonable con series de hasta unas 12 repeticiones
@@ -95,6 +95,7 @@ const red=(x,s)=>Math.round(x/s)*s;
 // Doble progresión: primero repeticiones, después carga
 function sugerir(it,ses,paso=2.5){
  const e=porId[it.id],h=hechas(ses,it.id).filter(x=>!x.des);
+ if(e.car)return{kg:h.length?Math.max(...h[h.length-1].sets.map(x=>x.kg||0))||null:null,txt:h.length?`La última vez hiciste ${h[h.length-1].sets.map(x=>x.r).join(', ')} min. Suma un par de minutos antes de subir el nivel.`:`Haz entre ${it.lo} y ${it.hi} min a un ritmo en que puedas hablar.`};
  if(!h.length&&e.asis)return{kg:null,txt:`Aquí las placas te ayudan. Prueba con cerca de la mitad de tu peso y ajusta hasta llegar a ${it.lo} o más con ${it.rir} en reserva.`};
  if(!h.length)return{kg:null,txt:e.seg?`Aguanta entre ${it.lo} y ${it.hi} s sin perder la postura.`:e.bw?`Busca ${it.lo} a ${it.hi} repeticiones y deja ${it.rir} en reserva.`:`Primera vez: prueba un peso con el que llegues a ${it.lo} o más y te queden ${it.rir} en reserva. Sube de a poco en las series de aproximación.`};
  const u=h[h.length-1],kg=Math.max(...u.sets.map(x=>x.kg||0)),top=u.sets.filter(x=>(x.kg||0)===kg);

@@ -67,16 +67,18 @@ var F3=window.F3||{listo:false};
 const G={e:null,modo:'demo',t0:0,on:false,rep:0,vel:1,obj:0,ult:'',raf:0,fin:null};
 const orden=e=>e.st==='e'?[0,1,2,3]:[2,3,0,1];
 function enFase(e,t){let r=t;for(const i of orden(e)){if(r<e.T[i])return[i,r,e.T[i]];r-=e.T[i]}return[orden(e)[0],0,e.T[orden(e)[0]]]}
+// Punto del ciclo en ejercicios continuos. En la remadora la vuelta dura el doble que el empuje
+const ciclo=(e,t)=>{if(e.an==='granjero')return t/1.15%1;if(!e.cic)return 0;const u=t%e.cic/e.cic;return e.an!=='remoergo'?u:u<.34?suave(u/.34):1-suave((u-.34)/.66)};
 const suave=x=>x<.5?2*x*x:1-2*(1-x)**2,posK=(i,r,d)=>i===0?1-suave(r/d):i===1?0:i===2?suave(r/d):1;
 let audio=null,sonido=true;
 function bip(f,d=.07){if(!sonido||!audio)return;try{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.16,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
 // Encuadre justo: recorre el movimiento y recorta el espacio vacío de arriba
 function marco(e){const M=MOV[e.an];let y=130;for(const k of[0,.25,.5,.75,1]){const P=pose(M,k);y=Math.min(y,P.cab[1]-14,P.mano[1]-20)}const c=e.cb||M.cable;if(c&&c[1]>0)y=Math.min(y,c[1]-10);y=Math.max(-46,y);return`0 ${N(y)} 240 ${N(192-y)}`}
-const ritmo=e=>e.seg?`Mantén ${e.seg[0]} a ${e.seg[1]} s`:orden(e).filter(i=>e.T[i]).map(i=>V[e.v][i].toLowerCase()+'\u00a0'+e.T[i]+'\u00a0s').join(', ').replace(/^./,c=>c.toUpperCase());
+const ritmo=e=>e.car?`Ritmo parejo, ${e.seg[0]} a ${e.seg[1]} min`:e.seg?`Mantén ${e.seg[0]} a ${e.seg[1]} s`:orden(e).filter(i=>e.T[i]).map(i=>V[e.v][i].toLowerCase()+'\u00a0'+e.T[i]+'\u00a0s').join(', ').replace(/^./,c=>c.toUpperCase());
 function escena(e,titulo){
  const u=V[e.v];
  return`${titulo===false?'':`<h2>${titulo||e.n}</h2>`}${e.noan?'':`<div class="esc3" id="e3"><svg id="fig" viewBox="${marco(e)}" role="img" aria-label="Figura que hace ${e.n}"></svg><p class="mal" id="mal" role="status"></p></div><div class="vis" role="group" aria-label="Desde dónde mirar">${[['','Mejor'],['lado','De lado'],['frente','De frente'],['atras','Atrás'],['cerca','De cerca']].map(([k,t],i)=>`<button data-a="vista" data-v="${k}" aria-pressed="${!i}">${t}</button>`).join('')}${e.seg?'':`<button data-a="lento" aria-pressed="${G.vel<1}">Lento</button>`}${Object.keys(MAL[e.id]||{}).length?'<button data-a="mal">Ver un error</button>':''}${AJU[e.id]?'<button data-a="ajuste" aria-pressed="false">Ajustar máquina</button>':''}</div>${AJU[e.id]?`<ol class="aj" id="aj" hidden>${AJU[e.id].map(x=>`<li><strong>${x[1]}.</strong> ${x[2]}</li>`).join('')}</ol>`:''}`}
- ${e.seg?`<p class="cta">Se mantiene entre ${e.seg[0]} y ${e.seg[1]} segundos</p>`:`<div class="fase">${orden(e).filter(i=>e.T[i]).map(i=>`<div data-i="${i}" style="--t:${e.T[i]}"><i></i><b>${e.T[i]} s</b>${u[i]}</div>`).join('')}</div>`}
+ ${e.car?`<p class="cta">Entre ${e.seg[0]} y ${e.seg[1]} minutos a ritmo parejo</p>`:e.seg?`<p class="cta">Se mantiene entre ${e.seg[0]} y ${e.seg[1]} segundos</p>`:`<div class="fase">${orden(e).filter(i=>e.T[i]).map(i=>`<div data-i="${i}" style="--t:${e.T[i]}"><i></i><b>${e.T[i]} s</b>${u[i]}</div>`).join('')}</div>`}
  <div class="big cta" id="cta" aria-live="off"></div>`;
 }
 function iniciar(e,modo,obj,fin){cancelAnimationFrame(G.raf);Object.assign(G,{e,modo,obj,fin,rep:0,ult:'',on:true,t0:performance.now()+(modo==='guia'?3000:0)});cuadro(performance.now())}
@@ -86,7 +88,7 @@ function reposo(e){G.e=e;G.on=false;poner(e.st==='e'?1:0)}
 function cuadro(now){
  const cta=document.getElementById('cta');if(!cta||!G.on)return;const e=G.e,guia=G.modo==='guia',t=(now-G.t0)/1000*(guia?1:G.vel);
  if(t<0){const n=Math.ceil(-t);cta.textContent=`Prepárate: ${n}`;if(G.ult!=='p'+n){G.ult='p'+n;bip(500)}poner(e.st==='e'?1:0)}
- else if(e.seg){poner(e.an==='granjero'?t/1.15%1:0);if(guia){const s=Math.floor(t);G.rep=s;cta.textContent=`${s} s de ${G.obj}`;if(s>=G.obj){bip(1000,.4);const f=G.fin;parar();f&&f(G.obj);return}}}
+ else if(e.seg){poner(ciclo(e,t));if(!guia)cta.textContent='';if(guia){const s=Math.floor(t/(e.car?60:1));G.rep=s;cta.textContent=e.car?`${s}:${String(Math.floor(t%60)).padStart(2,'0')} de ${G.obj} min`:`${s} s de ${G.obj}`;if(s>=G.obj){bip(1000,.4);const f=G.fin;parar();f&&f(G.obj);return}}}
  else{
   const dur=segRep(e),rep=Math.floor(t/dur),[i,r,d]=enFase(e,t%dur);
   if(guia&&rep>=G.obj){bip(1000,.4);G.rep=G.obj;const f=G.fin;parar();cta.textContent=`Listo: ${G.obj} repeticiones`;f&&f(G.obj);return}

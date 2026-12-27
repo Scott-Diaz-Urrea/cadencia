@@ -2,8 +2,8 @@
 // MET del 2024 Adult Compendium of Physical Activities (códigos en el comentario).
 const TIPO={fuerza:['Pesas',3.5],caminar:['Caminata',3.8],rapido:['Caminata rápida',4.8],trotar:['Trote',7.5],correr:['Correr (unos 9,5 km/h)',9.3],bici:['Bicicleta',7],eliptica:['Elíptica',5],escaladora:['Escaladora',9.3],remo:['Remo en máquina',5],nadar:['Natación',5.8],cuerda:['Saltar la cuerda',11],hiit:['Intervalos (HIIT)',7],futbol:['Fútbol',7],basquet:['Básquetbol',7.5],tenis:['Tenis',6.8],yoga:['Yoga',2.3],otro:['Otra actividad',3.5]};
 // 02052 (5,0) sentadillas y peso muerto; 02054 (3,5) varios ejercicios de 8 a 15; 02056 (3,0) peso corporal
-const metEj=e=>!e.eq.length?3:e.k==='c'&&['rodilla','uni','bisagra','gluteo'].includes(e.pt)?5:3.5;
-function metSesion(ej){let a=0,n=0;for(const x of ej){const e=porId[x.id],s=x.sets?x.sets.length:x.s;if(e&&s){a+=metEj(e)*s;n+=s}}return n?a/n:3.5}
+const metEj=e=>e.met?e.met:!e.eq.length?3:e.k==='c'&&['rodilla','uni','bisagra','gluteo'].includes(e.pt)?5:3.5;
+function metSesion(ej){let a=0,n=0;for(const x of ej){const e=porId[x.id],s=x.sets?x.sets.length:x.s;if(e&&s){const w=e.car?s*(x.sets?x.sets.reduce((q,y)=>q+(+y.r||0),0)/s:(e.seg[0]+e.seg[1])/2)/3:s;a+=metEj(e)*w;n+=w}}return n?a/n:3.5}
 // 1 MET equivale a 1 kcal por kilo por hora. Se resta 1 MET para no contar dos veces el reposo.
 const netoMET=(met,kg,min)=>Math.max(0,met-1)*kg*min/60;
 // Keytel 2005 (kJ/min, gasto total). Hecha con ejercicio continuo de 57 a 90% del pulso máximo.
@@ -15,7 +15,7 @@ const epocF=h=>h<=0?0:Math.min(1,(1-Math.exp(-h/6))/(1-Math.exp(-4)));
 // Minutos activos: las pausas largas no suman
 function minActivos(marcas,ahora,tope=6){if(!marcas?.length)return 0;const m=[...marcas].sort((a,b)=>a-b);if(ahora)m.push(ahora);let s=0;for(let i=1;i<m.length;i++)s+=Math.max(0,Math.min(tope,(m[i]-m[i-1])/6e4));return s}
 // Sesiones antiguas o sin tiempo: series por segundos de trabajo más descanso
-const minSesion=s=>s.min??Math.round(s.ej.reduce((a,x)=>{const e=porId[x.id];return a+(e?x.sets.reduce((b,y)=>b+(e.seg?y.r:y.r*segRep(e))+100,0)/60:0)},0));
+const minSesion=s=>s.min??Math.round(s.ej.reduce((a,x)=>{const e=porId[x.id];return a+(e?x.sets.reduce((b,y)=>b+(e.car?y.r*60:e.seg?y.r:y.r*segRep(e))+100,0)/60:0)},0));
 const kcalSesion=(s,p,kg)=>s.kcal??netoMET(metSesion(s.ej),kg,minSesion(s));
 const finDe=(t,min)=>t+min*6e4;
 
