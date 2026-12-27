@@ -1,5 +1,5 @@
 // Figura animada (segmentos de largo fijo + cinemática inversa), mapa muscular y guía de tempo.
-const LARGO={t:50,ua:29,fa:27,th:42,sh:42},rad=g=>g*Math.PI/180,mz=(a,b,k)=>a+(b-a)*k;
+const LARGO={t:47,ua:26,fa:33,th:42,sh:42},rad=g=>g*Math.PI/180,mz=(a,b,k)=>a+(b-a)*k;
 const mz2=(a,b,k)=>[mz(a[0],b[0],k),mz(a[1],b[1],k)],pol=(o,l,g)=>[o[0]+l*Math.cos(rad(g)),o[1]-l*Math.sin(rad(g))];
 // Codo o rodilla: de las dos soluciones, la que apunta hacia dir. Si no alcanza, corta en el largo real.
 function ik(o,f,l1,l2,dir){
