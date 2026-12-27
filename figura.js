@@ -68,7 +68,7 @@ const G={e:null,modo:'demo',t0:0,on:false,rep:0,vel:1,obj:0,ult:'',raf:0,fin:nul
 const orden=e=>e.st==='e'?[0,1,2,3]:[2,3,0,1];
 function enFase(e,t){let r=t;for(const i of orden(e)){if(r<e.T[i])return[i,r,e.T[i]];r-=e.T[i]}return[orden(e)[0],0,e.T[orden(e)[0]]]}
 // Punto del ciclo en ejercicios continuos. En la remadora la vuelta dura el doble que el empuje
-const ciclo=(e,t)=>{if(e.an==='granjero')return t/1.15%1;if(!e.cic)return 0;const u=t%e.cic/e.cic;return e.an!=='remoergo'?u:u<.34?suave(u/.34):1-suave((u-.34)/.66)};
+const ciclo=(e,t)=>{if(e.an==='granjero')return t/1.15%1;if(!e.cic)return 0;const u=t%e.cic/e.cic;return e.an!=='remoergo'&&e.an!=='skierg'?u:u<.34?suave(u/.34):1-suave((u-.34)/.66)};
 const suave=x=>x<.5?2*x*x:1-2*(1-x)**2,posK=(i,r,d)=>i===0?1-suave(r/d):i===1?0:i===2?suave(r/d):1;
 let audio=null,sonido=true;
 function bip(f,d=.07){if(!sonido||!audio)return;try{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.setValueAtTime(.16,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}

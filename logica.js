@@ -37,7 +37,7 @@ function receta(e,p,principal){
  return{lo:r[0],hi:r[1],rir,des};
 }
 const segRep=e=>e.T.reduce((a,b)=>a+b,0);
-const unil=e=>['bulgara','zancada','puente','gemelo','gemelolibre','remomanc','remomochila','lateralpolea','prensauna','patada','subida','birddog','planchalateral','remouna','gluteomaq','femuna','zancadasmith','torso'].includes(e.id);
+const unil=e=>['bulgara','zancada','puente','gemelo','gemelolibre','remomanc','remomochila','lateralpolea','prensauna','patada','subida','birddog','planchalateral','remouna','gluteomaq','femuna','zancadasmith','torso','bulgarasmith','abducpolea','pallof','lenador'].includes(e.id);
 function minEj(it){const e=porId[it.id],tr=(e.seg?(it.lo+it.hi)/2*(e.car?60:1):(it.lo+it.hi)/2*segRep(e))*(unil(e)?2:1);return it.s*(tr+it.des+10)/60+1}
 const minDia=d=>Math.round(6+d.ej.reduce((a,x)=>a+minEj(x),0));
 
