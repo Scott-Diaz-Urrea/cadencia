@@ -60,6 +60,9 @@ near(L.minActivos([0,3*6e4,30*6e4],31*6e4),3+6+1);
 const pri=q=>L.EJ.map(e=>[e.id,L.puntos(e,q)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
 for(const[q,id]of Object.entries({mariposa:'pecdeck','pec deck':'pecdeck','máquina abductora':'abduc',aductora:'aduc','lat pulldown':'jalon','polea alta':'jalon','prensa 45':'prensa','leg extension':'extcuad','silla romana':'hiper',predicador:'curlmaq','máquina de abdominales':'crunchmaq','press de pecho':'pressmaq','hack squat':'hack',pantorrilla:'gemelo','máquina de hombro':'hombromaq'}))assert(pri(q).slice(0,4).includes(id),q+' → '+pri(q));
 for(const e of L.EJ)assert(L.ALIAS[e.id],e.id);
+for(const id in L.SF)assert(L.porId[id],'Smart Fit: '+id);
+for(const[q,id]of[['09','prensa'],['9','prensa'],['n° 21','pecdeck'],['61','fondosasis'],['gravitron','dominadaasis'],['multipower','smith']])assert(pri(q).slice(0,3).includes(id),q+' → '+pri(q));assert(!pri('09').includes('hack'));
+{const it={id:'fondosasis',s:3,lo:6,hi:10,rir:2},S=(kg,...r)=>[{f:'2026-01-01',t:0,ej:[{id:'fondosasis',sets:r.map(x=>({kg,r:x}))}]}];assert.equal(L.sugerir(it,S(40,10,10,10)).kg,37.5);assert.equal(L.sugerir(it,S(40,5,4,4)).kg,42.5);assert.equal(L.sugerir(it,S(40,8,8,7)).kg,40);assert.equal(L.sugerir(it,S(2,10,10,10)).kg,0);assert.equal(L.sugerir(it,[]).kg,null)}
 assert.equal(L.revisa({tipo:'maquina',ids:['nada','prensa'],confianza:'x',nombre:'<b>P'}).ids[0],'prensa');assert.equal(L.revisa({tipo:'maquina',ids:['prensa'],nombre:'<b>P'}).nombre,'bP');assert(!L.revisa({tipo:'otro',ids:['prensa']}).equipo);assert(!L.revisa({ids:[],nuevo:{n:'x'}}).equipo);
 {const e=L.armaEj('m-1',{n:'Belt squat',pt:'rodilla',mov:'hack',musculos:{cuads:1,gluteo:.5,x:1},art:['rodilla','z'],pre:'a',paso:['uno'],err:['e'],k:'c'});assert.deepEqual(e.m,{cuads:1,gluteo:.5});assert.deepEqual(e.j,['rodilla']);assert(!e.noan);assert.deepEqual(L.armaEj('m-1',JSON.parse(JSON.stringify(e))).paso,e.paso)}
 console.log('ok');

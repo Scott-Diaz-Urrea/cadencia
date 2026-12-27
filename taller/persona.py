@@ -1,16 +1,17 @@
 import numpy as np,json,base64,re
-V=[];F=[];G=[];g=''
+V=[];F=[];G=[];VT=[];FT=[];g=''
 for l in open('base.obj'):
     if l[:2]=='v ':V.append([float(x) for x in l.split()[1:4]])
     elif l[:2]=='g ':g=l.split()[1]
-    elif l[:2]=='f ':F.append([int(x.split('/')[0])-1 for x in l.split()[1:]]);G.append(g)
+    elif l[:3]=='vt ':VT.append([float(x) for x in l.split()[1:3]])
+    elif l[:2]=='f ':F.append([int(x.split('/')[0])-1 for x in l.split()[1:]]);FT.append([int(x.split('/')[1])-1 for x in l.split()[1:]]);G.append(g)
 V=np.array(V)
 def tg(f,k):
     for l in open(f):
         if l[0]!='#' and l.strip():
             a=l.split();V[int(a[0])]+=k*np.array([float(x) for x in a[1:4]])
 for f in('caucasian','african','asian'):tg(f+'-male-young.target',{'caucasian':.5,'african':.2,'asian':.3}[f])
-tg('universal-male-young-maxmuscle-averageweight.target',.62);tg('universal-male-young-averagemuscle-averageweight.target',.38);tg('prop.target',.55)
+tg('universal-male-young-maxmuscle-averageweight.target',.86);tg('universal-male-young-averagemuscle-averageweight.target',.14);tg('prop.target',.55)
 S=json.load(open('default.mhskel'));JT=S['joints'];BN=S['bones'];W=json.load(open('default_weights.mhw'))['weights']
 def jt(b,e):
     n=BN[b][e];return V[JT[n]].mean(0)
@@ -124,9 +125,43 @@ MM=[musc(i) if i in set(body) else (0,0) for i in range(N)] if False else None
 bs=set(body);MM=[musc(i) if i in bs else(0,0) for i in range(N)]
 
 # corte limpio de la ropa: un campo por prenda; los triángulos se parten justo en el borde
-ey=P['eye.L'][0]
-A={'V':V,'VG':VG,'VR':VR,'W':WM,'n':nor,'mm':np.array([[m,w] for m,w in MM])}
-A={k:list(v) for k,v in A.items()};edge={}
+ey=P['eye.L'][0];VT=np.array(VT)
+# relieve: qué tan hundido está cada vértice respecto de sus vecinos (marca los surcos entre músculos)
+vec=[set() for _ in range(N)]
+for f in BF:
+    for x,y in zip(f,f[1:]+f[:1]):vec[x].add(y);vec[y].add(x)
+# masa y definicion: cada musculo crece hacia afuera y se acentua el relieve (no en cara, manos ni pies)
+bl=[i for i in body if vec[i]]
+def suav(x,n):
+    x=x.copy()
+    for _ in range(n):
+        q=x.copy()
+        for i in bl:q[i]=x[i]*.4+x[list(vec[i])].mean(0)*.6
+        x=q
+    return x
+GAN={'pecho':1.1,'delA':1.15,'delL':1.35,'delP':1.1,'dorsal':1.25,'espalda':.6,'biceps':1.15,'triceps':1.2,'antebrazo':.5,'cuads':1.0,'isquios':.7,'gluteo':.5,'gemelo':.8}
+g_=suav(np.array([GAN.get(MU[int(m)],0)*w for m,w in MM]),3)
+fija=np.array([WM[i][[c('cabeza'),c('manoL'),c('manoR'),c('pieL'),c('pieR'),c('dedosL'),c('dedosR')]].sum()+.6*WM[i][c('cuello')] for i in range(N)])
+lib=suav(np.clip(1-fija*1.6,0,1),2)*np.clip((V[:,1]-10)/6,0,1);lib[P['eye.L'][0][1]-9<V[:,1]]=0
+DM=(V-suav(V,7))*(.75*lib)[:,None]+nor*(g_*lib)[:,None]
+esb=np.zeros(N,bool);esb[bl]=True;DM[~esb]=0
+V=V+DM;VG=VG+DM;VR=VR+DM;nor=normales(V)
+hund=np.zeros(N);U=V.copy()
+bl=[i for i in body if vec[i]]
+for paso in range(10):
+    Q=U.copy()
+    for i in bl:Q[i]=U[list(vec[i])].mean(0)
+    U=Q
+    if paso in(2,5,9):hund+=np.einsum('ij,ij->i',U-V,nor)/(1+paso*.35)
+hund=np.clip(hund/1.1,-1,1)
+fu={};rep=[];ruv=[]
+def exp_(i,t):
+    if(i,t) not in fu:fu[i,t]=len(rep);rep.append(i);ruv.append(VT[t])
+    return fu[i,t]
+BT=[[exp_(i,t) for i,t in zip(f,tt)] for f,tt,q in zip(F,FT,G) if q=='body']
+A={'V':V[rep],'VG':VG[rep],'VR':VR[rep],'W':WM[rep],'n':nor[rep],'uv':np.array(ruv),'h':hund[rep],'mm':np.array([[m,w] for m,w in MM])[rep]}
+A={k:list(v) for k,v in A.items()};A['b']=list(rep);cor={}
+edge={}
 def corta(T,campo):
     dentro=[];fuera=[];fv={}
     def fc(i):
@@ -137,7 +172,8 @@ def corta(T,campo):
         k=(min(i,j),max(i,j),id(campo))
         if k in edge:return edge[k]
         t=fc(i)/(fc(i)-fc(j));q=len(A['V'])
-        for n in('V','VG','VR','W','n'):A[n].append(A[n][i]*(1-t)+A[n][j]*t)
+        A['b'].append(cor.setdefault((min(A['b'][i],A['b'][j]),max(A['b'][i],A['b'][j]),id(campo)),N+len(cor)))
+        for n in('V','VG','VR','W','n','uv','h'):A[n].append(A[n][i]*(1-t)+A[n][j]*t)
         A['mm'].append(A['mm'][i] if t<.5 else A['mm'][j]);edge[k]=q;fv[q]=0;return q
     for t in T:
         s=[fc(i)>0 for i in t];n=sum(s)
@@ -162,24 +198,20 @@ def cpelo(i):
     return b
 def cpie(i):
     p=A['V'][i];w=A['W'][i];
-    return 8.6-p[1] if w[[c(x+s) for x in('pie','dedos','pi0','pi1') for s in'LR']].sum()>.5 else -5
-T=[t for f in BF for t in((f[0],f[1],f[2]),(f[0],f[2],f[3]))]
-_,T=corta(T,cpie);SH_,T=corta(T,cshort);PE,PI=corta(T,cpelo)
-def cceja(i):
-    p=A['V'][i]
-    if A['W'][i][c('cabeza')]<.55 or p[2]<ey[2]-1:return-5
-    x=abs(p[0])-ey[0];y=p[1]-ey[1]-1.95+.05*(x-.4)**2
-    return min((.42-.07*max(0,x))-abs(y),2.3-x,x+2.0)
-CE,PI=corta(PI,cceja)
+    return CORTE-p[1] if w[[c(x+s) for x in('pie','dedos','pi0','pi1') for s in'LR']].sum()>.5 else -5
+CORTE=11.5
+T=[t for f in BT for t in((f[0],f[1],f[2]),(f[0],f[2],f[3]))]
+_,T=corta(T,cpie);SH_,T=corta(T,cshort);PI=T
 borde={i for t in PI for i in t}
-pos=[];posG=[];posR=[];sk=[];sw=[];mu=[];mw=[];tri=[[] for _ in range(6)];mp={}
-def pon(p,g,r,w,m):
+pos=[];posG=[];posR=[];sk=[];sw=[];mu=[];mw=[];uv=[];wd=[];oc=[];soldado={};tri=[[] for _ in range(6)];mp={}
+def pon(p,g,r,w,m,u=(0,0),k=None,h=0):
+    uv.append(u);wd.append(soldado.setdefault(k if k is not None else('u',len(pos)),len(soldado)));oc.append(int(128+h*127))
     pos.append(p);posG.append(g);posR.append(r);o=np.argsort(-w)[:4];x=w[o];x=x/max(1e-9,x.sum());q=np.round(x*255).astype(int);q[0]+=255-q.sum();sk.append(o);sw.append(q);mu.append(int(m[0]));mw.append(int(m[1]*255));return len(pos)-1
 def ver(i,z,off):
     if(i,z) not in mp:
-        d=A['n'][i];d=d/max(1e-9,np.linalg.norm(d))*off;mp[i,z]=pon(A['V'][i]+d,A['VG'][i]+d,A['VR'][i]+d,A['W'][i],A['mm'][i] if z%10!=3 else(0,0))
+        d=A['n'][i];d=d/max(1e-9,np.linalg.norm(d))*off;mp[i,z]=pon(A['V'][i]+d,A['VG'][i]+d,A['VR'][i]+d,A['W'][i],A['mm'][i],A['uv'][i],(A['b'][i],z,off),A['h'][i])
     return mp[i,z]
-for z,L,off in((0,PI,0),(1,SH_,.7),(3,PE,.55),(3,CE,.12)):
+for z,L,off in((0,PI,0),(1,SH_,.7)):
     for t in L:
         tri[z]+=[ver(i,z,off) for i in t]
         if z==3 or z and any(i in borde for i in t):tri[0]+=[ver(i,0,0) for i in t]
@@ -187,58 +219,56 @@ for z,L,off in((0,PI,0),(1,SH_,.7),(3,PE,.55),(3,CE,.12)):
             e=[i for i in t if i in borde]
             if len(e)==2:
                 k=[t.index(x) for x in e];x,y=(e if (k[1]-k[0])%3==1 else e[::-1]);u=(z,off),(z+10,-.3);tri[z]+=[ver(y,*u[0]),ver(x,*u[0]),ver(x,*u[1]),ver(y,*u[0]),ver(x,*u[1]),ver(y,*u[1])]
-for f,q in zip(F,G):
-    if q in('helper-l-eye','helper-r-eye'):
-        w=np.zeros(len(HU));w[c('cabeza')]=1;a=[]
-        for i in f:
-            if(i,4) not in mp:mp[i,4]=pon(V[i],V[i],V[i],w,(0,0))
-            a.append(mp[i,4])
-        tri[4]+=[a[0],a[1],a[2],a[0],a[2],a[3]]
-for q in('helper-l-eye','helper-r-eye'):
-    vs=np.array(sorted({i for f,g in zip(F,G) if g==q for i in f}));ce=(V[vs].max(0)+V[vs].min(0))/2;rz=(V[vs].max(0)-V[vs].min(0))[0]/2;print('ojo',ce.round(2),rz.round(2),V[vs].max(0)[2])
-    w=np.zeros(len(HU));w[c('cabeza')]=1;ro=.6;fz=V[vs].max(0)[2]-ce[2];zz=fz-.1
-    ct=pon(ce+[0,0,fz+.04],ce+[0,0,fz+.04],ce+[0,0,fz+.04],w,(0,0));an=[pon(*[ce+[ro*np.cos(k*np.pi/8),ro*np.sin(k*np.pi/8),zz+.05]]*3,w,(0,0)) for k in range(16)]
-    for k in range(16):tri[3]+=[ct,an[k],an[(k+1)%16]]
-# zapatillas: secciones a lo largo del pie
-PW=np.array([[0,.6],[.03,2.5],[.1,3.7],[.25,4.1],[.42,4.1],[.6,4.8],[.74,5.2],[.87,4.6],[.95,3.2],[1,.8]]);PH=np.array([[0,6.5],[.03,8.6],[.1,10.6],[.2,11],[.34,10.4],[.45,8.6],[.6,6.7],[.75,5.4],[.88,4.4],[.96,3.4],[1,2.4]])
-from numpy import interp
-def curva(P,t):
-    x=np.linspace(0,1,201);y=interp(x,P[:,0],P[:,1]);k=np.ones(13)/13;return float(interp(t,x,np.convolve(np.pad(y,6,'edge'),k,'valid')))
-for s,sg in(('L',1),('R',-1)):
-    an=P['foot.'+s][0];to=P['toe3-1.'+s][0];ax=nrm(np.array([to[0]-an[0],0,to[2]-an[2]]));lat=np.array([ax[2],0,-ax[0]]);o=np.array([an[0],0,an[2]])-ax*7.6;LL=29.5;NS,NC=30,28
-    for capa in(0,1):   # 0 capellada, 1 suela
-        idx=[]
-        for a in range(NS+1):
-            t=.5-.5*np.cos(np.pi*a/NS);w=curva(PW,t);h=curva(PH,t);fila=[];pun=max(0,(t-.78))**2*28
-            for b in range(NC):
-                th=2*np.pi*b/NC;cx,sy=np.cos(th),np.sin(th);X=np.sign(cx)*abs(cx)**.75;Yy=np.sign(sy)*abs(sy)**.8
-                if capa==0:x=w*X*(.98 if sy<.3 else 1-.22*(sy-.3)*(h/8));y=max(1.2,1.2+(h-1.2)*max(0,Yy));zz=t*LL
-                else:x=(w+.55)*np.sign(cx)*abs(cx)**.35;y=0 if sy<0 else 2.5+1.2*max(0,.35-t);zz=(t-.5)*(LL+1.2)+LL/2
-                p=o+ax*zz+lat*x*sg+np.array([0,y+pun*(1 if capa or y<3 else .5),0]);wt=np.zeros(len(HU));k=min(1,max(0,(t-.62)/.16));wt[c('pie'+s)]=1-k;wt[c('dedos'+s)]=k;fila.append(pon(p,p,p,wt,(0,0)))
-            idx.append(fila)
-        for a in(0,NS):
-            for b in range(1,NC-1):
-                q=[idx[a][0],idx[a][b],idx[a][b+1]]
-                if (a==0)==(sg<0):q=q[::-1]
-                tri[2 if capa==0 else 5]+=q[::-1]
-        for a in range(NS):
-            for b in range(NC):
-                q=[idx[a][b],idx[a][(b+1)%NC],idx[a+1][(b+1)%NC],idx[a+1][b]]
-                if sg<0:q=q[::-1]
-                tri[2 if capa==0 else 5]+=[q[0],q[1],q[2],q[0],q[2],q[3]]
+
+# piezas de MakeHuman ajustadas al cuerpo (.mhclo): zapatillas, pelo, cejas y ojos
+def prenda(ruta,z):
+    vs=[];esc=[1,1,1];mod=False
+    for l in open(ruta+'.mhclo',encoding='utf8'):
+        a=l.split()
+        if not a:continue
+        if a[0] in('x_scale','y_scale','z_scale'):
+            e='xyz'.index(a[0][0]);esc[e]=abs(V[int(a[1])][e]-V[int(a[2])][e])/float(a[3])
+        elif a[0]=='verts':mod=True
+        elif mod and a[0].isdigit():
+            vs.append(([int(a[0])]*3,[1,0,0],[0,0,0]) if len(a)<9 else([int(x) for x in a[:3]],[float(x) for x in a[3:6]],[float(x) for x in a[6:9]]))
+        elif mod and vs:mod=False
+    vt=[];caras=[]
+    for l in open(ruta+'.obj'):
+        if l[:3]=='vt ':vt.append([float(x) for x in l.split()[1:3]])
+        elif l[:2]=='f ':caras.append([(int(x.split('/')[0])-1,int(x.split('/')[1])-1) for x in l.split()[1:]])
+    esc=np.array(esc);PP=[];WW=[]
+    for i,w,o in vs:
+        PP.append(sum(V[a]*b for a,b in zip(i,w))+np.array(o)*esc);x=np.maximum(sum(WM[a]*b for a,b in zip(i,w)),0)
+        if x.sum()<1e-6 or z in(3,4,5):x=np.zeros(len(HU));x[c('cabeza')]=1
+        WW.append(x)
+    print(ruta,len(vs),'y',round(min(p[1] for p in PP),1),round(max(p[1] for p in PP),1),esc.round(3));m={}
+    for f in caras:
+        q=[]
+        for i,t in f:
+            if(i,t) not in m:m[i,t]=pon(PP[i],PP[i],PP[i],WW[i],(0,0),vt[t],(ruta,i))
+            q.append(m[i,t])
+        tri[z]+=[q[0],q[1],q[2]]+([q[0],q[2],q[3]] if len(q)>3 else [])
+MZ='../mhz/x/'
+prenda(MZ+'clothes/shoes06/shoes06',2);prenda(MZ+'hair/short02/short02',3);prenda(MZ+'eyes/low-poly/low-poly',4);prenda(MZ+'eyebrows/eyebrow001/eyebrow001',5)
 pos=np.array(pos);Q=180.
 b64=lambda a:base64.b64encode(a.tobytes()).decode()
 dif=np.where(np.abs(np.array(posG)-pos).max(1)>.004)[0]
 eye=[P['eye.'+s][0].round(2).tolist() for s in'LR']
 out={'huesos':HU,'reposo':[[round(x,4) for x in R[h]] for h in HU],'mus':MU,'q':Q,'ojos':eye,'cad':hip.round(3).tolist(),'homX':round(float(P['upperarm01.L'][0][0]),2),'homY':round(float(sho[1]),2),
  'pos':b64((pos*Q).round().astype('<i2')),'ih':b64(dif.astype('<u2')),'pg':b64((np.array(posG)[dif]*Q).round().astype('<i2')),'pr':b64((np.array(posR)[dif]*Q).round().astype('<i2')),
- 'sk':b64(np.array(sk).astype('u1')),'sw':b64(np.array(sw).astype('u1')),'mu':b64(np.array(mu).astype('u1')),'mw':b64(np.array(mw).astype('u1')),'gr':[len(t) for t in tri],'tri':b64(np.array(sum(tri,[])).astype('<u2'))}
+ 'sk':b64(np.array(sk).astype('u1')),'sw':b64(np.array(sw).astype('u1')),'mu':b64(np.array(mu).astype('u1')),'mw':b64(np.array(mw).astype('u1')),'uv':b64((np.array(uv)*32767).round().clip(0,32767).astype('<u2')),'wd':b64(np.array(wd).astype('<u2')),'oc':b64(np.array(oc).astype('u1')),'gr':[len(t) for t in tri],'tri':b64(np.array(sum(tri,[])).astype('<u2'))}
 s='// Cuerpo humano: malla base de MakeHuman (dominio público, CC0), con proporciones, ropa y zonas musculares calculadas para Cadencia.\n// Generado; no editar a mano.\nconst PERSONA='+json.dumps(out,separators=(',',':'))+';\n'
 open('persona.js','w',encoding='utf8').write(s);print(len(pos),'vértices',[len(t)//3 for t in tri],len(s)//1024,'KB')
 
-for n in('foot.L','toe3-1.L','upperleg01.L','clavicle.L','lowerleg01.L','wrist.L','finger3-1.L'):print(n,P[n][0].round(1),P[n][1].round(1))
-tp=[P[f'finger{i}-3.L'][1] for i in(2,3,4,5)]
-r=np.array(R['manoL']);
-for n,U in(('puño',VG),('rel',VR),('base',V)):
-    ii=np.where(FW['finger3-3.L']>.5)[0];q=U[ii].mean(0)-r[:3];ip=np.where(FW['finger3-1.L']>.7)[0];h=U[ip].mean(0)-r[:3];th=P['finger1-3.L'][1]-r[:3]
-    print(n,'punta',[(q@r[j:j+3]).round(1) for j in(3,6,9)],'falange1',[(h@r[j:j+3]).round(1) for j in(3,6,9)],'pulgar',[(th@r[j:j+3]).round(1) for j in(3,6,9)])
+
+from PIL import Image,ImageFilter
+import io
+def img(f,t,q=80,alfa=False):
+    a=Image.open(MZ+f).convert('RGBA' if alfa else 'RGB').resize((t,t),Image.LANCZOS)
+    if f.startswith('skins'):
+        # tono parejo: quita las manchas grandes de luz y color, conserva poros, venas y vello
+        x=np.asarray(a).astype(float);m=np.asarray(a.resize((256,256)).filter(ImageFilter.GaussianBlur(9)).resize((t,t),Image.BICUBIC)).astype(float)
+        obj=np.array([214,164,134.]);x=x*np.clip(obj/np.maximum(m,20),.72,1.55)**.82;a=Image.fromarray(np.clip(x,0,255).astype('u1'))
+    o=io.BytesIO();a.save(o,'WEBP',quality=q,method=6);print(f,len(o.getvalue())//1024,'KB');return'data:image/webp;base64,'+base64.b64encode(o.getvalue()).decode()
+tx={'piel':img('skins/young_asian_male/young_lightskinned_male_diffuse3.png',1536,82),'zap':img('clothes/shoes06/shoes06_diffuse.png',512),'pelo':img('hair/short02/short02_diffuse.png',768,80,True),'ojo':img('eyes/materials/brown_eye.png',256),'ceja':img('eyebrows/eyebrow001/eyebrow001.png',256,80,True)}
+open('persona_tex.js','w',encoding='utf8').write('// Texturas de MakeHuman (dominio público, CC0). Generado; no editar a mano.\nconst PERSONA_TEX='+json.dumps(tx)+';\n')

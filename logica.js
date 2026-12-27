@@ -51,7 +51,7 @@ function crearRutina(p){
   sl.split(' ').forEach((pt,i)=>{
    const c2=EJ.filter(e=>e.pt===pt&&posible(e,p)&&!ej.some(x=>x.id===e.id));
    if(!c2.length){if(!EJ.some(e=>e.pt===pt&&posible(e,p)))faltan.add(pt);return}
-   const nota=e=>EJ.indexOf(e)*.05+(usados[e.id]||0)*(p.objetivo==='fuerza'&&e.k==='c'?1.5:3)+(!e.eq.length&&p.equipo.some(k=>k!=='cuerpo')&&e.pt!=='core'?4:0)+({brazorecto:2,goblet:p.nivel?.3:0}[e.id]||0)
+   const nota=e=>EJ.indexOf(e)*.05+(usados[e.id]||0)*(p.objetivo==='fuerza'&&e.k==='c'?1.5:3)+(!e.eq.length&&p.equipo.some(k=>k!=='cuerpo')&&e.pt!=='core'?4:0)+({brazorecto:2,lumbarmaq:5,goblet:p.nivel?.3:0}[e.id]||0)
      +(p.objetivo==='fuerza'?(e.eq.includes('barra')?-1:0):(e.fz?1.5:0))+(p.nivel===0&&e.eq.includes('barra')&&e.k==='c'?.6:0);
    const e=c2.sort((a,b)=>nota(a)-nota(b))[0];
    usados[e.id]=(usados[e.id]||0)+1;
@@ -95,9 +95,14 @@ const red=(x,s)=>Math.round(x/s)*s;
 // Doble progresión: primero repeticiones, después carga
 function sugerir(it,ses,paso=2.5){
  const e=porId[it.id],h=hechas(ses,it.id).filter(x=>!x.des);
+ if(!h.length&&e.asis)return{kg:null,txt:`Aquí las placas te ayudan. Prueba con cerca de la mitad de tu peso y ajusta hasta llegar a ${it.lo} o más con ${it.rir} en reserva.`};
  if(!h.length)return{kg:null,txt:e.seg?`Aguanta entre ${it.lo} y ${it.hi} s sin perder la postura.`:e.bw?`Busca ${it.lo} a ${it.hi} repeticiones y deja ${it.rir} en reserva.`:`Primera vez: prueba un peso con el que llegues a ${it.lo} o más y te queden ${it.rir} en reserva. Sube de a poco en las series de aproximación.`};
  const u=h[h.length-1],kg=Math.max(...u.sets.map(x=>x.kg||0)),top=u.sets.filter(x=>(x.kg||0)===kg);
  const todas=u.sets.length>=Math.min(it.s,2)&&u.sets.every(x=>x.r>=it.hi&&(x.kg||0)===kg),bajo=u.sets.filter(x=>x.r<it.lo).length>=2;
+ if(e.asis){const q=Math.min(...u.sets.map(x=>x.kg||0)),r=u.sets.map(x=>x.r).join(', '),igual=u.sets.every(x=>(x.kg||0)===q);
+  if(u.sets.length>=Math.min(it.s,2)&&igual&&u.sets.every(x=>x.r>=it.hi)){const n=Math.max(0,q-paso);return q?{kg:n,sube:1,txt:`Todas en ${it.hi} o más: baja la ayuda a ${cm(n)} kg.`}:{kg:0,sube:1,txt:'Ya no necesitas ayuda: pasa a la versión sin máquina.'}}
+  if(bajo)return{kg:q+paso,txt:`Dos o más series quedaron bajo ${it.lo}. Sube la ayuda a ${cm(q+paso)} kg.`};
+  return{kg:q,txt:`Última vez con ${cm(q)} kg de ayuda: ${r} repeticiones. Mantén la ayuda y suma una repetición en alguna serie.`}}
  const ult=top.map(x=>x.r).join(', ');
  if(todas){
   if(!kg)return{kg:0,sube:1,txt:`Hiciste todas en ${it.hi} o más. Agrega peso, o pasa a una variante más difícil.`};
@@ -109,7 +114,7 @@ function sugerir(it,ses,paso=2.5){
  return{kg,txt:`Última vez${kg?` con ${cm(kg)} kg`:''}: ${ult} ${e.seg?'s':'repeticiones'}. Mantén ${kg?'el peso ':''}y suma ${e.seg?'unos segundos':'una repetición'} en alguna serie.`};
 }
 function estancado(id,ses){
- const h=hechas(ses,id).filter(x=>!x.des);if(h.length<4)return false;
+ const h=hechas(ses,id).filter(x=>!x.des);if(h.length<4||porId[id]?.asis)return false;
  const m=h.map(x=>mejor(x.sets)),antes=Math.max(...m.slice(0,-3));
  return Math.max(...m.slice(-3))<=antes*1.001;
 }

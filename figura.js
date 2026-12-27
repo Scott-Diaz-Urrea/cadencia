@@ -42,7 +42,7 @@ function dibujo(e,k){
  }else{
   if(cb&&load==='cab')s+=li([cb,P.mano],2,N0)+`<circle cx="${cb[0]}" cy="${cb[1]}" r="6" fill="${N0}"/>`;
   if(P.at)s+=li([P.hip,...P.at],10,'#ffb9c2');
-  const toe=M.toe||[P.tob[0]+13,P.tob[1]+4],pie=M.A.l?pol(P.tob,13,mz(M.A.l[1],M.B.l[1],k)+80):load==='plat'?pol(P.tob,13,125):toe;
+  const toe=M.toe||[P.tob[0]+13,P.tob[1]+4],pie=M.A.l?pol(P.tob,13,mz(M.A.l[1],M.B.l[1],k)+80):load==='platv'?pol(P.tob,13,85):load==='plat'?pol(P.tob,13,125):toe;
   s+=li([P.tob,pie],8);
   s+=li([P.hip,P.sho],18)+`<circle cx="${N(P.cab[0])}" cy="${N(P.cab[1])}" r="10" fill="#fff"/>`+li([P.hip,P.rod],13)+li([P.rod,P.tob],10);
   if(load==='plat'){const a=pol(P.tob,24,125),b=pol(P.tob,24,-55),n=pol([0,0],7,35);s+=li([[a[0]+n[0],a[1]+n[1]],[b[0]+n[0],b[1]+n[1]]],7,N0)}
@@ -64,7 +64,7 @@ function mapa(m={},clic=true){
 }
 // Guía: fases en orden real; índice 0 excéntrica, 1 pausa estirado, 2 concéntrica, 3 pausa contraído
 var F3=window.F3||{listo:false};
-const G={e:null,modo:'demo',t0:0,on:false,rep:0,obj:0,ult:'',raf:0,fin:null};
+const G={e:null,modo:'demo',t0:0,on:false,rep:0,vel:1,obj:0,ult:'',raf:0,fin:null};
 const orden=e=>e.st==='e'?[0,1,2,3]:[2,3,0,1];
 function enFase(e,t){let r=t;for(const i of orden(e)){if(r<e.T[i])return[i,r,e.T[i]];r-=e.T[i]}return[orden(e)[0],0,e.T[orden(e)[0]]]}
 const suave=x=>x<.5?2*x*x:1-2*(1-x)**2,posK=(i,r,d)=>i===0?1-suave(r/d):i===1?0:i===2?suave(r/d):1;
@@ -75,7 +75,7 @@ function marco(e){const M=MOV[e.an];let y=130;for(const k of[0,.25,.5,.75,1]){co
 const ritmo=e=>e.seg?`Mantén ${e.seg[0]} a ${e.seg[1]} s`:orden(e).filter(i=>e.T[i]).map(i=>V[e.v][i].toLowerCase()+'\u00a0'+e.T[i]+'\u00a0s').join(', ').replace(/^./,c=>c.toUpperCase());
 function escena(e,titulo){
  const u=V[e.v];
- return`${titulo===false?'':`<h2>${titulo||e.n}</h2>`}${e.noan?'':`<div class="esc3" id="e3"><svg id="fig" viewBox="${marco(e)}" role="img" aria-label="Figura que hace ${e.n}"></svg></div>`}
+ return`${titulo===false?'':`<h2>${titulo||e.n}</h2>`}${e.noan?'':`<div class="esc3" id="e3"><svg id="fig" viewBox="${marco(e)}" role="img" aria-label="Figura que hace ${e.n}"></svg></div><div class="vis" role="group" aria-label="Desde dónde mirar">${[['','Mejor'],['lado','De lado'],['frente','De frente'],['atras','Atrás']].map(([k,t],i)=>`<button data-a="vista" data-v="${k}" aria-pressed="${!i}">${t}</button>`).join('')}${e.seg?'':`<button data-a="lento" aria-pressed="${G.vel<1}">Lento</button>`}</div>`}
  ${e.seg?`<p class="cta">Se mantiene entre ${e.seg[0]} y ${e.seg[1]} segundos</p>`:`<div class="fase">${orden(e).filter(i=>e.T[i]).map(i=>`<div data-i="${i}" style="--t:${e.T[i]}"><i></i><b>${e.T[i]} s</b>${u[i]}</div>`).join('')}</div>`}
  <div class="big cta" id="cta" aria-live="off"></div>`;
 }
@@ -84,7 +84,7 @@ function parar(){cancelAnimationFrame(G.raf);G.on=false}
 function poner(k){const h=document.getElementById('e3');if(!h||!G.e||G.e.noan)return;if(F3.listo){F3.montar(h);F3.poner(G.e,k)}else document.getElementById('fig').innerHTML=dibujo(G.e,k)}
 function reposo(e){G.e=e;G.on=false;poner(e.st==='e'?1:0)}
 function cuadro(now){
- const cta=document.getElementById('cta');if(!cta||!G.on)return;const e=G.e,t=(now-G.t0)/1000,guia=G.modo==='guia';
+ const cta=document.getElementById('cta');if(!cta||!G.on)return;const e=G.e,guia=G.modo==='guia',t=(now-G.t0)/1000*(guia?1:G.vel);
  if(t<0){const n=Math.ceil(-t);cta.textContent=`Prepárate: ${n}`;if(G.ult!=='p'+n){G.ult='p'+n;bip(500)}poner(e.st==='e'?1:0)}
  else if(e.seg){poner(0);if(guia){const s=Math.floor(t);G.rep=s;cta.textContent=`${s} s de ${G.obj}`;if(s>=G.obj){bip(1000,.4);const f=G.fin;parar();f&&f(G.obj);return}}}
  else{
