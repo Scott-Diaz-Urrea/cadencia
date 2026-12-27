@@ -11,7 +11,7 @@ def tg(f,k):
         if l[0]!='#' and l.strip():
             a=l.split();V[int(a[0])]+=k*np.array([float(x) for x in a[1:4]])
 for f in('caucasian','african','asian'):tg(f+'-male-young.target',{'caucasian':.5,'african':.2,'asian':.3}[f])
-tg('universal-male-young-maxmuscle-averageweight.target',.86);tg('universal-male-young-averagemuscle-averageweight.target',.14);tg('prop.target',.55)
+tg('universal-male-young-maxmuscle-averageweight.target',.52);tg('universal-male-young-maxmuscle-minweight.target',.48);tg('prop.target',.55)
 S=json.load(open('default.mhskel'));JT=S['joints'];BN=S['bones'];W=json.load(open('default_weights.mhw'))['weights']
 def jt(b,e):
     n=BN[b][e];return V[JT[n]].mean(0)
@@ -143,7 +143,7 @@ GAN={'pecho':1.1,'delA':1.15,'delL':1.35,'delP':1.1,'dorsal':1.25,'espalda':.6,'
 g_=suav(np.array([GAN.get(MU[int(m)],0)*w for m,w in MM]),3)
 fija=np.array([WM[i][[c('cabeza'),c('manoL'),c('manoR'),c('pieL'),c('pieR'),c('dedosL'),c('dedosR')]].sum()+.6*WM[i][c('cuello')] for i in range(N)])
 lib=suav(np.clip(1-fija*1.6,0,1),2)*np.clip((V[:,1]-10)/6,0,1);lib[P['eye.L'][0][1]-9<V[:,1]]=0
-DM=(V-suav(V,7))*(.75*lib)[:,None]+nor*(g_*lib)[:,None]
+DM=(V-suav(V,7))*(1.15*lib)[:,None]+nor*(g_*lib)[:,None]
 esb=np.zeros(N,bool);esb[bl]=True;DM[~esb]=0
 V=V+DM;VG=VG+DM;VR=VR+DM;nor=normales(V)
 hund=np.zeros(N);U=V.copy()
@@ -199,7 +199,7 @@ def cpelo(i):
 def cpie(i):
     p=A['V'][i];w=A['W'][i];
     return CORTE-p[1] if w[[c(x+s) for x in('pie','dedos','pi0','pi1') for s in'LR']].sum()>.5 else -5
-CORTE=11.5
+CORTE=20.2
 T=[t for f in BT for t in((f[0],f[1],f[2]),(f[0],f[2],f[3]))]
 _,T=corta(T,cpie);SH_,T=corta(T,cshort);PI=T
 borde={i for t in PI for i in t}
@@ -263,12 +263,56 @@ open('persona.js','w',encoding='utf8').write(s);print(len(pos),'vértices',[len(
 
 from PIL import Image,ImageFilter
 import io
+# relieve fino: surcos entre músculos pintados sobre la piel (abdomen, muslo, brazo, gemelo)
+TR=1024;hx=np.zeros((TR,TR));cub=np.zeros((TR,TR),bool)
+gs=lambda x,w:np.exp(-(x/w)**2);en=lambda x,a,b,s:1/(1+np.exp(-(x-a)/s))/(1+np.exp((x-b)/s))
+def surco(p,n,zn,sg):
+    h=np.zeros(len(p));ax=np.abs(p[:,0]);t=(p[:,1]-hip[1])/(sho[1]-hip[1])
+    if zn=='tronco':
+        fr=en(n[:,2],.3,9,.07);u=t+.0035*ax          # las inserciones suben hacia afuera
+        semi=4.6+3.2*np.clip((t-.02)/.3,0,1)
+        h-=fr*en(t,.07,.57,.015)*(.8*gs(ax,.8)+.62*gs(ax-semi,1.15))
+        for q,k in((.27,.55),(.385,.68),(.49,.62)):h-=fr*k*gs(u-q,.0135)*en(ax,.6,semi-.4,.3)
+        # serrato: dedos en diagonal en el costado
+        d=t*47-(ax-9)*-.75;h-=.24*en(t,.52,.7,.02)*en(ax,10.2,15.5,.4)*en(n[:,2],-.15,.85,.08)*gs((d%3.6)-1.8,.62)
+        # columna y borde de los lumbares
+        at=en(-n[:,2],.3,9,.07);h-=at*en(t,.12,.9,.03)*.3*gs(ax,.9)+at*en(t,.1,.42,.03)*.45*gs(ax-6.6,1.1)
+    else:
+        s_='L' if sg>0 else 'R';r=np.array(R[{'muslo':'mu0','pierna':'pi0','brazo':'ua0'}[zn]+s_]);v=p-r[:3];L=r[12];k=v@r[6:9]/L;q=v-np.outer(v@r[6:9],r[6:9]);sx=1 if r[3]*sg>0 else -1
+        a=np.degrees(np.arctan2(q@r[3:6]*sx,q@r[9:12]));da=lambda c:(a-c+180)%360-180
+        if zn=='muslo':
+            h-=.7*en(k,.3,.86,.04)*gs(da(30-14*(k-.5)),7)+.75*en(k,.45,.88,.04)*gs(da(-24+20*(k-.6)),7)+.45*en(k,.3,.9,.04)*gs(da(100),8)+.5*en(k,.3,.9,.05)*gs(da(180),8)
+        if zn=='pierna':
+            h-=.7*en(k,.08,.46,.03)*gs(da(180),8)+.7*gs(k-(.5-.0009*np.abs(da(180))),.022)*(np.abs(da(180))<75)+.4*en(k,.1,.75,.05)*gs(da(22),8)
+        if zn=='brazo':
+            h-=.6*en(k,.42,.92,.04)*(gs(da(76),9)+gs(da(-84),9))+.55*en(k,.4,.74,.03)*gs(da(172),10)+.6*en(k,.05,.42,.04)*(gs(da(22),7)+gs(da(112),7))+.5*gs(k-.47+.0011*np.abs(da(66)),.03)*(np.abs(da(66))<75)
+    return h
+ZN={'pecho':'tronco','esp':'tronco','pelvis':'tronco','mu0':'muslo','mu1':'muslo','pi0':'pierna','pi1':'pierna','ua0':'brazo','ua1':'brazo'}
+for f,tt,q in zip(F,FT,G):
+    if q!='body':continue
+    b=HU[int(WM[f].sum(0).argmax())];zn=ZN.get(b if b in ZN else b[:-1])
+    if not zn:continue
+    for T_ in((0,1,2),(0,2,3)):
+        P3=V[[f[i] for i in T_]];N3=nor[[f[i] for i in T_]];uvs=np.array([VT[tt[i]] for i in T_])*[TR,-TR]+[0,TR]
+        x0,y0_=np.floor(uvs.min(0)-1).astype(int);x1,y1_=np.ceil(uvs.max(0)+1).astype(int);x0,y0_=max(0,x0),max(0,y0_);x1,y1_=min(TR,x1),min(TR,y1_)
+        if x1<=x0 or y1_<=y0_:continue
+        gx,gy=np.meshgrid(np.arange(x0,x1)+.5,np.arange(y0_,y1_)+.5);M_=np.array([[uvs[1][0]-uvs[0][0],uvs[2][0]-uvs[0][0]],[uvs[1][1]-uvs[0][1],uvs[2][1]-uvs[0][1]]])
+        de=np.linalg.det(M_)
+        if abs(de)<1e-9:continue
+        w=np.linalg.inv(M_)@np.stack([gx.ravel()-uvs[0][0],gy.ravel()-uvs[0][1]]);B=np.stack([1-w[0]-w[1],w[0],w[1]],1);ok=(B>-.06).all(1)
+        if not ok.any():continue
+        B=B[ok];xi=(gx.ravel()[ok]-.5).astype(int);yi=(gy.ravel()[ok]-.5).astype(int)
+        hx[yi,xi]=surco(B@P3,B@N3,zn,1 if P3[:,0].mean()>0 else -1);cub[yi,xi]=True
+hx=np.clip(hx,-1,0);rel=Image.fromarray(((hx+1)*255).astype('u1')).filter(ImageFilter.GaussianBlur(1.1))
 def img(f,t,q=80,alfa=False):
     a=Image.open(MZ+f).convert('RGBA' if alfa else 'RGB').resize((t,t),Image.LANCZOS)
     if f.startswith('skins'):
         # tono parejo: quita las manchas grandes de luz y color, conserva poros, venas y vello
         x=np.asarray(a).astype(float);m=np.asarray(a.resize((256,256)).filter(ImageFilter.GaussianBlur(9)).resize((t,t),Image.BICUBIC)).astype(float)
-        obj=np.array([214,164,134.]);x=x*np.clip(obj/np.maximum(m,20),.72,1.55)**.82;a=Image.fromarray(np.clip(x,0,255).astype('u1'))
+        obj=np.array([214,164,134.]);x=x*np.clip(obj/np.maximum(m,20),.72,1.55)**.82
+        g_=np.asarray(rel.filter(ImageFilter.GaussianBlur(2)).resize((t,t),Image.BICUBIC)).astype(float)[...,None]/255-1
+        x=x*(1+g_*np.array([.2,.27,.3]));a=Image.fromarray(np.clip(x,0,255).astype('u1'))
     o=io.BytesIO();a.save(o,'WEBP',quality=q,method=6);print(f,len(o.getvalue())//1024,'KB');return'data:image/webp;base64,'+base64.b64encode(o.getvalue()).decode()
-tx={'piel':img('skins/young_asian_male/young_lightskinned_male_diffuse3.png',1536,82),'zap':img('clothes/shoes06/shoes06_diffuse.png',512),'pelo':img('hair/short02/short02_diffuse.png',768,80,True),'ojo':img('eyes/materials/brown_eye.png',256),'ceja':img('eyebrows/eyebrow001/eyebrow001.png',256,80,True)}
+o=io.BytesIO();rel.filter(ImageFilter.GaussianBlur(1.6)).save(o,'WEBP',quality=88,method=6);rel.save('rel.png');print('relieve',len(o.getvalue())//1024,'KB')
+tx={'piel':img('skins/young_asian_male/young_lightskinned_male_diffuse3.png',1536,82),'relieve':'data:image/webp;base64,'+base64.b64encode(o.getvalue()).decode(),'zap':img('clothes/shoes06/shoes06_diffuse.png',512),'pelo':img('hair/short02/short02_diffuse.png',768,80,True),'ojo':img('eyes/materials/brown_eye.png',256),'ceja':img('eyebrows/eyebrow001/eyebrow001.png',256,80,True)}
 open('persona_tex.js','w',encoding='utf8').write('// Texturas de MakeHuman (dominio público, CC0). Generado; no editar a mano.\nconst PERSONA_TEX='+json.dumps(tx)+';\n')

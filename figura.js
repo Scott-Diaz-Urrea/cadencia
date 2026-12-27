@@ -75,7 +75,7 @@ function marco(e){const M=MOV[e.an];let y=130;for(const k of[0,.25,.5,.75,1]){co
 const ritmo=e=>e.seg?`Mantén ${e.seg[0]} a ${e.seg[1]} s`:orden(e).filter(i=>e.T[i]).map(i=>V[e.v][i].toLowerCase()+'\u00a0'+e.T[i]+'\u00a0s').join(', ').replace(/^./,c=>c.toUpperCase());
 function escena(e,titulo){
  const u=V[e.v];
- return`${titulo===false?'':`<h2>${titulo||e.n}</h2>`}${e.noan?'':`<div class="esc3" id="e3"><svg id="fig" viewBox="${marco(e)}" role="img" aria-label="Figura que hace ${e.n}"></svg></div><div class="vis" role="group" aria-label="Desde dónde mirar">${[['','Mejor'],['lado','De lado'],['frente','De frente'],['atras','Atrás']].map(([k,t],i)=>`<button data-a="vista" data-v="${k}" aria-pressed="${!i}">${t}</button>`).join('')}${e.seg?'':`<button data-a="lento" aria-pressed="${G.vel<1}">Lento</button>`}</div>`}
+ return`${titulo===false?'':`<h2>${titulo||e.n}</h2>`}${e.noan?'':`<div class="esc3" id="e3"><svg id="fig" viewBox="${marco(e)}" role="img" aria-label="Figura que hace ${e.n}"></svg><p class="mal" id="mal" role="status"></p></div><div class="vis" role="group" aria-label="Desde dónde mirar">${[['','Mejor'],['lado','De lado'],['frente','De frente'],['atras','Atrás'],['cerca','De cerca']].map(([k,t],i)=>`<button data-a="vista" data-v="${k}" aria-pressed="${!i}">${t}</button>`).join('')}${e.seg?'':`<button data-a="lento" aria-pressed="${G.vel<1}">Lento</button>`}${Object.keys(MAL[e.id]||{}).length?'<button data-a="mal">Ver un error</button>':''}</div>`}
  ${e.seg?`<p class="cta">Se mantiene entre ${e.seg[0]} y ${e.seg[1]} segundos</p>`:`<div class="fase">${orden(e).filter(i=>e.T[i]).map(i=>`<div data-i="${i}" style="--t:${e.T[i]}"><i></i><b>${e.T[i]} s</b>${u[i]}</div>`).join('')}</div>`}
  <div class="big cta" id="cta" aria-live="off"></div>`;
 }
@@ -86,7 +86,7 @@ function reposo(e){G.e=e;G.on=false;poner(e.st==='e'?1:0)}
 function cuadro(now){
  const cta=document.getElementById('cta');if(!cta||!G.on)return;const e=G.e,guia=G.modo==='guia',t=(now-G.t0)/1000*(guia?1:G.vel);
  if(t<0){const n=Math.ceil(-t);cta.textContent=`Prepárate: ${n}`;if(G.ult!=='p'+n){G.ult='p'+n;bip(500)}poner(e.st==='e'?1:0)}
- else if(e.seg){poner(0);if(guia){const s=Math.floor(t);G.rep=s;cta.textContent=`${s} s de ${G.obj}`;if(s>=G.obj){bip(1000,.4);const f=G.fin;parar();f&&f(G.obj);return}}}
+ else if(e.seg){poner(e.an==='granjero'?t/1.15%1:0);if(guia){const s=Math.floor(t);G.rep=s;cta.textContent=`${s} s de ${G.obj}`;if(s>=G.obj){bip(1000,.4);const f=G.fin;parar();f&&f(G.obj);return}}}
  else{
   const dur=segRep(e),rep=Math.floor(t/dur),[i,r,d]=enFase(e,t%dur);
   if(guia&&rep>=G.obj){bip(1000,.4);G.rep=G.obj;const f=G.fin;parar();cta.textContent=`Listo: ${G.obj} repeticiones`;f&&f(G.obj);return}

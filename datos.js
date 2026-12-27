@@ -61,6 +61,13 @@ const MOV={
  domasis:{front:1,A:{p:[120,83],h:[42,-18],f:[8,167]},B:{p:[120,40],h:[42,-18],f:[8,124]},load:'',eb:[1,1],props:[[62,-19,178,-19]]},
  fondosasis:{A:{s:[123,74],t:70,h:[112,99],l:[-86,-177]},B:{s:[115,43],t:84,h:[112,99],l:[-88,-177]},load:'',props:[[90,102,140,102],[96,102,96,180]]},
  patada:{A:{p:[112,95],t:62,h:[158,72],l:[-62,-92]},B:{p:[112,95],t:62,h:[158,72],l:[-124,-136]},load:'cab',eb:[0,1],cable:[190,166]},
+ encoge:{A:{p:[113,91],t:89,hs:[2,58],f:PIE},B:{p:[113,91],t:89,hs:[2,56],f:PIE},load:'db'},
+ frontal:{A:{p:[113,91],t:90,a:[-84,-82],f:PIE},B:{p:[113,91],t:90,a:[2,5],f:PIE},load:'db'},
+ frances:{A:{p:[130,128],t:180,a:[106,208],f:[165,174]},B:{p:[130,128],t:180,a:[100,95],f:[165,174]},load:'dbs',kb:[0,-1],props:[[56,138,142,138],[74,138,74,180],[130,138,130,180]]},
+ birddog:{A:{p:[120,130],t:169,h:[73,177],l:[-90,0]},B:{p:[120,130],t:169,h:[73,177],l:[-90,0]},load:'',eb:[1,-1]},
+ subida:{A:{p:[106,94],t:74,hs:[2,58],f:[126,137]},B:{p:[124,54],t:88,hs:[2,58],f:[126,137]},load:'db',toe:[139,141],props:[[104,145,150,145],[104,145,104,180],[150,145,150,180]]},
+ crunchpolea:{A:{p:[108,133],t:66,hs:[14,-10],l:[-81,180]},B:{p:[108,133],t:4,hs:[14,2],l:[-81,180]},load:'cab',cable:[186,-18],eb:[1,1]},
+ planchalat:{A:{p:[111,157],t:172,a:[-90,180],f:[194,168]},B:{p:[111,156],t:172,a:[-90,180],f:[194,168]},toe:[193,176],load:'',kb:[0,1]},
  granjero:{A:{p:[113,91],t:89,hs:[2,58],f:PIE},B:{p:[113,90],t:89,hs:[2,58],f:PIE},load:'db'}
 };
 // Verbos de cada fase: [excéntrica, pausa estirado, concéntrica, pausa contraído]
@@ -85,7 +92,7 @@ const EJ=[
  paso:['Baja la plataforma llevando las rodillas hacia el pecho.','Detente justo antes de que la pelvis se despegue del asiento.','Pausa un segundo.','Empuja con todo el pie hasta casi extender, sin golpear las rodillas.'],
  err:['La pelvis rueda y la zona lumbar se despega.','Bloquear las rodillas con golpe.','Medio recorrido con demasiado peso.']},
 {id:'sentadillalibre',n:'Sentadilla sin peso',pt:'rodilla',eq:[],an:'goblet',T:[4,1,1,0],st:'e',v:'baja',k:'c',lv:0,bw:1,m:{cuads:1,gluteo:.5},j:['rodilla'],
- pre:'Pies al ancho de hombros, brazos al frente para equilibrarte.',
+ pre:'Pies al ancho de hombros. Los brazos suben al frente mientras bajas, para equilibrarte.',
  paso:['Baja en 4 segundos con la rodilla en línea con el pie.','Llega tan abajo como puedas con los talones apoyados.','Pausa un segundo.','Sube con intención de velocidad.'],
  err:['Bajar rápido: sin carga, el control es lo que la hace exigente.','Levantar talones.']},
 {id:'bulgara',n:'Sentadilla búlgara',pt:'uni',eq:['mancuernas','banco'],an:'bulgara',T:[3,1,1,0],st:'e',v:'baja',k:'c',lv:1,m:{cuads:1,gluteo:1,aductor:.5},j:['rodilla','cadera'],
@@ -209,7 +216,7 @@ const EJ=[
  paso:['Tira hacia el abdomen con los codos cerca del cuerpo.','Junta los omóplatos un segundo.','Vuelve en tres segundos y deja que los omóplatos se separen.','Pausa un segundo estirado.'],
  err:['Balancear el torso.','Encoger los hombros.']},
 {id:'remomanc',n:'Remo con mancuerna a una mano',pt:'traH',eq:['mancuernas'],an:'remomanc',T:[3,1,1,1],st:'c',v:'tira',k:'c',lv:0,m:{dorsal:1,espalda:1,biceps:.5,delP:.5},j:[],
- pre:'Mano libre apoyada en un banco o mueble firme. Espalda neutra y casi paralela al suelo.',
+ pre:'Mano libre apoyada en un banco o mueble firme, bajo el hombro. Espalda neutra y casi paralela al suelo.',
  paso:['Lleva el codo hacia la cadera.','Aprieta un segundo.','Baja en tres segundos hasta estirar bien el dorsal.','Termina un lado y cambia.'],
  err:['Rotar el torso.','Tirar con el bíceps hacia el hombro.']},
 {id:'remoinv',n:'Remo invertido',pt:'traH',eq:['fija'],an:'remoinv',T:[3,0,1,1],st:'c',v:'tira',k:'c',lv:0,bw:1,m:{espalda:1,dorsal:1,biceps:.5,delP:.5},j:[],
@@ -225,7 +232,7 @@ const EJ=[
  paso:['Eleva los codos hasta la altura del hombro.','Mantén un segundo.','Baja en tres segundos sin soltar la tensión.'],
  err:['Impulsarse con el cuerpo.','Encoger los hombros.','Girar el meñique hacia arriba si te molesta el hombro.']},
 {id:'lateralpolea',n:'Elevación lateral en polea',pt:'lat',eq:['poleas'],an:'lateral',ld:'',cb:[70,168],T:[3,1,1,0],st:'c',v:'baja',k:'i',lv:0,m:{delL:1},j:['hombro'],
- pre:'Polea a la altura de la muñeca, cable cruzado por delante. Un brazo a la vez (el dibujo muestra ambos).',
+ pre:'Polea a la altura de la muñeca, cable cruzado por delante. Un brazo a la vez.',
  paso:['Eleva hasta la altura del hombro.','Baja en tres segundos.','Pausa un segundo con el brazo cruzado, estirado.'],
  err:['Inclinar el torso para ayudar.','Demasiado peso.']},
 {id:'facepull',n:'Face pull',pt:'post',eq:['poleas'],an:'facepull',T:[2,1,1,1],st:'c',v:'tira',k:'i',lv:0,m:{delP:1,espalda:.5},j:[],
@@ -337,7 +344,7 @@ const EJ=[
  paso:['Extiende hasta el final.', 'Aprieta un segundo.', 'Vuelve en tres segundos.', 'Pausa con el codo bien flexionado.'],
  err:['Despegar los brazos.', 'Empujar con los hombros.']},
 {id:'crunchmaq',n:'Crunch en máquina',pt:'core',eq:['maquinas'],an:'crunchmaq',T:[3, 0, 1, 1],st:'c',v:'flex',k:'i',lv:0,m:{abdomen:1},j:['lumbar'],
- pre:'Pies firmes y almohadilla o manillas a la altura del pecho o los hombros.',
+ pre:'Pies firmes y almohadilla o manillas a la altura del pecho o los hombros. En Smart Fit hay dos modelos, con etiqueta 40 y 41: se usan igual.',
  paso:['Enrolla la columna acercando las costillas a la pelvis.', 'Bota el aire y aprieta un segundo.', 'Vuelve en tres segundos.'],
  err:['Tirar con los brazos.', 'Doblar solo la cadera.']},
 {id:'prensahor',n:'Prensa horizontal',pt:'rodilla',eq:['maquinas'],an:'prensahor',T:[3,1,1,0],st:'e',v:'baja',k:'c',lv:0,m:{cuads:1,gluteo:.5,aductor:.5},j:['rodilla'],
@@ -367,11 +374,49 @@ const EJ=[
 {id:'patada',n:'Patada de glúteo en polea',pt:'gluteo',eq:['poleas'],an:'patada',T:[2,1,1,1],st:'c',v:'ext',k:'i',lv:0,m:{gluteo:1,isquios:.5},j:['cadera'],
  pre:'Polea abajo y tobillera en el pie que trabaja. Tómate del soporte, inclina un poco el torso y dobla apenas la rodilla de apoyo.',
  paso:['Lleva la pierna hacia atrás desde la cadera.','Detente antes de que se arquee la zona lumbar y aprieta un segundo.','Vuelve en dos segundos. Termina un lado y cambia.'],
- err:['Arquear la espalda para subir más.','Balancear la pierna.','Girar la cadera hacia el lado.']}
+ err:['Arquear la espalda para subir más.','Balancear la pierna.','Girar la cadera hacia el lado.']},
+{id:'martillo',n:'Curl martillo',pt:'biceps',eq:['mancuernas'],an:'curl',T:[3,1,1,0],st:'c',v:'baja',k:'i',lv:0,m:{biceps:1,antebrazo:1},j:['codo'],
+ pre:'De pie, codos pegados al torso, palmas mirándose y pulgares arriba durante todo el recorrido.',
+ paso:['Flexiona el codo sin girar la muñeca.','Sube hasta que el antebrazo quede casi vertical.','Baja en tres segundos.','Extiende por completo y pausa un segundo.'],
+ err:['Balancear la espalda.','Adelantar los codos para ayudar.','No extender abajo.']},
+{id:'encogimiento',n:'Encogimiento de hombros con mancuernas',pt:'traH',eq:['mancuernas'],an:'encoge',T:[3,1,1,1],st:'c',v:'baja',k:'i',lv:0,m:{espalda:1,antebrazo:.5},j:[],
+ pre:'De pie, una mancuerna a cada lado, brazos rectos y mirada al frente. Trabaja el trapecio superior.',
+ paso:['Sube los hombros en línea recta hacia las orejas, sin doblar los codos.','Aprieta un segundo arriba.','Baja en tres segundos.','Deja que el peso estire el trapecio y pausa un segundo.'],
+ err:['Girar los hombros en círculos: no aporta y molesta.','Adelantar la cabeza.','Doblar los codos para ayudar.']},
+{id:'frontal',n:'Elevación frontal con mancuernas',pt:'empV',eq:['mancuernas'],an:'frontal',T:[3,0,1,1],st:'c',v:'baja',k:'i',lv:0,m:{delA:1,delL:.5},j:['hombro'],
+ pre:'De pie, mancuernas delante de los muslos, codos con una flexión leve y fija. Si ya haces varios presses, el hombro anterior suele tener trabajo suficiente.',
+ paso:['Sube los brazos al frente hasta la altura del hombro.','Mantén un segundo.','Baja en tres segundos sin soltar la tensión.'],
+ err:['Echar el torso atrás para subir.','Encoger los hombros.','Subir por encima de la cabeza con dolor.']},
+{id:'frances',n:'Press francés con mancuernas',pt:'triceps',eq:['mancuernas','banco'],an:'frances',T:[3,1,1,0],st:'e',v:'baja',k:'i',lv:0,m:{triceps:1},j:['codo'],
+ pre:'Boca arriba en el banco, brazos extendidos sobre los hombros y apenas inclinados hacia la cabeza, palmas mirándose.',
+ paso:['Dobla solo los codos y baja las mancuernas a los lados de la cabeza en tres segundos.','Pausa un segundo en el estiramiento.','Extiende hasta arriba sin mover el brazo.'],
+ err:['Codos que se abren hacia los lados.','Mover el brazo entero: se vuelve un press.','Usar un peso que no controlas sobre la cara.']},
+{id:'birddog',n:'Bird dog (brazo y pierna contrarios)',pt:'core',eq:[],an:'birddog',T:[2,0,2,3],st:'c',v:'ext',k:'i',lv:0,bw:1,m:{lumbar:1,gluteo:.5,abdomen:.5},j:[],
+ pre:'En cuatro apoyos: manos bajo los hombros, rodillas bajo la cadera, espalda neutra y abdomen tenso.',
+ paso:['Estira a la vez un brazo al frente y la pierna contraria atrás.','Llega hasta la línea del cuerpo, no más arriba, y mantén tres segundos.','Vuelve en dos segundos sin perder el equilibrio.','Termina las repeticiones y cambia de lado.'],
+ err:['Arquear la zona lumbar para subir la pierna.','Girar la cadera hacia un lado.','Hacerlo rápido.']},
+{id:'subida',n:'Subida al cajón',pt:'uni',eq:[],an:'subida',T:[3,0,1,1],st:'c',v:'baja',k:'c',lv:0,bw:1,m:{cuads:1,gluteo:1,aductor:.5},j:['rodilla'],
+ pre:'Cajón o escalón firme, de una altura que deje el muslo como mucho paralelo al suelo. Apoya el pie completo arriba.',
+ paso:['Inclina un poco el torso y carga el peso en la pierna de arriba.','Sube empujando con ese pie, sin impulsarte con el de abajo.','Termina erguido y mantén un segundo.','Baja en tres segundos con la misma pierna. Termina un lado y cambia.'],
+ err:['Rodilla que cae hacia adentro.','Impulsarse con la pierna de abajo.','Dejarse caer en la bajada.']},
+{id:'bancasmith',n:'Press de banca en máquina Smith',pt:'empH',eq:['maquinas','banco'],an:'banca',T:[3,1,1,0],st:'e',v:'baja',k:'c',lv:0,m:{pecho:1,triceps:.5,delA:.5},j:['hombro','codo'],
+ pre:'Centra el banco para que la barra baje a la parte baja del pecho. Fija los topes de seguridad justo sobre el pecho. Omóplatos juntos y pies firmes.',
+ paso:['Gira las muñecas para soltar los ganchos.','Baja en tres segundos con los codos a 45 a 70° del torso.','Pausa un segundo cerca del pecho.','Empuja hasta casi extender. Al terminar, engancha la barra.'],
+ err:['Codos a 90° del torso.','No poner los topes de seguridad.','Banco mal centrado: la barra cae hacia el cuello.']},
+{id:'crunchpolea',n:'Crunch en polea',pt:'core',eq:['poleas'],an:'crunchpolea',T:[3,0,1,1],st:'c',v:'flex',k:'i',lv:0,m:{abdomen:1},j:['lumbar'],
+ pre:'De rodillas frente a la polea alta, con la cuerda a los lados de la cabeza. La cadera queda quieta durante todo el movimiento.',
+ paso:['Enrolla la columna llevando las costillas hacia la pelvis.','Bota el aire y aprieta un segundo.','Vuelve en tres segundos hasta estirar el abdomen, sin arquear la espalda.'],
+ err:['Tirar con los brazos.','Sentarse sobre los talones: trabaja la cadera y no el abdomen.','Usar tanto peso que te levanta.']},
+{id:'planchalateral',n:'Plancha lateral',pt:'core',eq:[],an:'planchalat',seg:[15,45],T:[0,0,1,0],st:'c',v:'baja',k:'i',lv:0,bw:1,m:{abdomen:1,gluteo:.5},j:['hombro'],
+ pre:'De costado, codo justo bajo el hombro y pies uno sobre otro. Para hacerla más fácil, apoya las rodillas.',
+ paso:['Eleva la cadera hasta formar una línea de la cabeza a los pies.','Respira normal, sin dejar que la cadera baje.','Termina al perder la línea y cambia de lado.'],
+ err:['Cadera caída.','Rotar el pecho hacia el suelo.','Codo lejos del hombro.']}
 ];
 // Etiqueta de cada máquina en la sala de Smart Fit: número y nombre (publicado por Smart Fit México, 2023; puede cambiar según la sede)
-const SF={prensahor:[1,'Leg press horizontal'],extcuad:[2,'Leg extension'],femtumbado:[3,'Leg curl'],femsentado:[4,'Seated leg curl'],abduc:[5,'Hip abduction'],aduc:[6,'Hip adduction'],thrustmaq:[7,'Hip and glute'],gemelomaq:[8,'Calf'],prensa:[9,'Leg press 45°'],prensauna:[9,'Leg press 45°'],hack:[10,'Linear hack'],pressmaq:[20,'Chest press'],pecdeck:[21,'Pectoral fly'],pecdeckinv:[21,'Rear delt'],jalonmaq:[22,'Lat pulldown'],jalon:[22,'Lat pulldown'],remomaq:[23,'Row'],crunchmaq:[40,'Abdominal crunch'],lumbarmaq:[42,'Back extension'],hombromaq:[50,'Shoulder press'],tricpress:[51,'Triceps press'],curlmaq:[52,'Biceps curl'],smith:[60,'Smith'],dominadaasis:[61,'Assisted chin'],fondosasis:[61,'Assisted dip'],lateralpolea:[62,'Dual cable cross'],patada:[62,'Dual cable cross'],triceps:[62,'Dual cable cross'],facepull:[62,'Dual cable cross'],cruce:[63,'Cable crossover']};
-const grupoSF=n=>n<20?['#2563c9','Piernas']:n<40?['#ffb81c','Torso']:n<50?['#e2543a','Abdomen y lumbar']:n<60?['#3f9b45','Miembros superiores']:['#6b737c','Multifuncional'];
+const SF={prensahor:[1,'Leg press horizontal'],extcuad:[2,'Leg extension'],femtumbado:[3,'Leg curl'],femsentado:[4,'Seated leg curl'],abduc:[5,'Hip abduction'],aduc:[6,'Hip adduction'],thrustmaq:[7,'Hip and glute'],gemelomaq:[8,'Calf'],prensa:[9,'Leg press 45°'],prensauna:[9,'Leg press 45°'],hack:[10,'Linear hack'],pressmaq:[20,'Chest press'],pecdeck:[21,'Pectoral fly'],pecdeckinv:[21,'Rear delt'],jalonmaq:[22,'Lat pulldown'],jalon:[22,'Lat pulldown'],remomaq:[23,'Row'],crunchmaq:[40,'Abdominal crunch'],lumbarmaq:[42,'Back extension'],hombromaq:[50,'Shoulder press'],tricpress:[51,'Triceps press'],curlmaq:[52,'Biceps curl'],smith:[60,'Smith'],bancasmith:[60,'Smith'],crunchpolea:[62,'Dual cable cross'],dominadaasis:[61,'Assisted chin'],fondosasis:[61,'Assisted dip'],lateralpolea:[62,'Dual cable cross'],patada:[62,'Dual cable cross'],triceps:[62,'Dual cable cross'],facepull:[62,'Dual cable cross'],cruce:[63,'Cable crossover']};
+const grupoSF=n=>n<20?['#2563c9','Piernas']:n<40?['#ffb81c','Torso']:n<50?['#e2543a','Abdomen y lumbar']:n<60?['#3f9b45','Miembros superiores']:['#ffffff','Multifuncional'];
+// Errores que se pueden mostrar en 3D: ejercicio → {posición en err: 'tipo:grados'}
+const MAL={sentadilla:{0:'talon',1:'valgo',2:'cadsube:26'},goblet:{1:'curva:30',2:'corto'},prensa:{0:'pelvis:26',2:'corto'},sentadillalibre:{1:'talon'},bulgara:{1:'valgo'},muerto:{0:'curva:34'},rumano:{2:'balanceo:14'},rumanomanc:{},hiper:{0:'balanceo:24'},thrust:{0:'curva:-22'},thrustmaq:{0:'curva:-22'},femtumbado:{0:'cadera:9',1:'corto'},gemelolibre:{1:'corto'},banca:{0:'codos'},bancasmith:{0:'codos'},bancamanc:{0:'corto'},pressmaq:{0:'adelanta'},flexion:{0:'cadera:-11',1:'cuello',2:'codos'},cerrada:{0:'codos',1:'cadera:-11'},militar:{0:'curva:-20'},presshombro:{1:'curva:-20'},hombromaq:{0:'curva:-16'},dominada:{1:'corto'},dominadaasis:{1:'corto'},jalon:{0:'balanceo:30'},jalonmaq:{0:'balanceo:30',1:'corto'},brazorecto:{1:'balanceo:16'},remobarra:{0:'balanceo:32',1:'curva:32'},remosentado:{0:'balanceo:24',1:'encoge'},remomaq:{0:'balanceo:16',1:'encoge'},remoinv:{0:'cadera:-10'},lateral:{0:'balanceo:14',1:'encoge'},latmaq:{0:'encoge'},facepull:{0:'balanceo:16'},pajaro:{0:'balanceo:26'},curl:{0:'balanceo:16',1:'corto'},martillo:{0:'balanceo:16',1:'codoadel:38',2:'corto'},curlbarra:{0:'balanceo:16',1:'corto'},curlpolea:{0:'codoadel:38'},curlincl:{0:'codoadel:38'},triceps:{0:'codoadel:34'},tricepsalto:{0:'curva:-18',1:'codos'},frances:{0:'codos'},frontal:{0:'balanceo:16',1:'encoge'},plancha:{0:'cadera:-9'},planchalateral:{0:'cadera:-13'},crunch:{0:'cuello'},granjero:{1:'encoge'},hack:{0:'talon'},smith:{1:'talon'},prensauna:{0:'valgo'},prensahor:{0:'pelvis:24'},pecdeck:{0:'adelanta'},pecdeckinv:{0:'encoge'},fondosasis:{1:'encoge'},tricpress:{0:'encoge'},patada:{0:'curva:-22'},birddog:{0:'curva:-20'},subida:{0:'valgo'},lumbarmaq:{0:'balanceo:18'}};
 const FU={
  acsm:['ACSM 2026, posición oficial: 137 revisiones, más de 30.000 personas','https://doi.org/10.1249/mss.0000000000003897'],
  pelland:['Pelland y col. 2026, volumen y frecuencia: 67 estudios','https://doi.org/10.1007/s40279-025-02344-w'],

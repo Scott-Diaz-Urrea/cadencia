@@ -37,7 +37,7 @@ function receta(e,p,principal){
  return{lo:r[0],hi:r[1],rir,des};
 }
 const segRep=e=>e.T.reduce((a,b)=>a+b,0);
-const unil=e=>['bulgara','zancada','puente','gemelo','gemelolibre','remomanc','remomochila','lateralpolea','prensauna'].includes(e.id);
+const unil=e=>['bulgara','zancada','puente','gemelo','gemelolibre','remomanc','remomochila','lateralpolea','prensauna','patada','subida','birddog','planchalateral'].includes(e.id);
 function minEj(it){const e=porId[it.id],tr=(e.seg?(it.lo+it.hi)/2:(it.lo+it.hi)/2*segRep(e))*(unil(e)?2:1);return it.s*(tr+it.des+10)/60+1}
 const minDia=d=>Math.round(6+d.ej.reduce((a,x)=>a+minEj(x),0));
 
@@ -51,7 +51,7 @@ function crearRutina(p){
   sl.split(' ').forEach((pt,i)=>{
    const c2=EJ.filter(e=>e.pt===pt&&posible(e,p)&&!ej.some(x=>x.id===e.id));
    if(!c2.length){if(!EJ.some(e=>e.pt===pt&&posible(e,p)))faltan.add(pt);return}
-   const nota=e=>EJ.indexOf(e)*.05+(usados[e.id]||0)*(p.objetivo==='fuerza'&&e.k==='c'?1.5:3)+(!e.eq.length&&p.equipo.some(k=>k!=='cuerpo')&&e.pt!=='core'?4:0)+({brazorecto:2,lumbarmaq:5,goblet:p.nivel?.3:0}[e.id]||0)
+   const nota=e=>EJ.indexOf(e)*.05+(usados[e.id]||0)*(p.objetivo==='fuerza'&&e.k==='c'?1.5:3)+(!e.eq.length&&p.equipo.some(k=>k!=='cuerpo')&&e.pt!=='core'?4:0)+({brazorecto:2,lumbarmaq:5,encogimiento:5,frontal:5,birddog:2,planchalateral:0,bancasmith:0,goblet:p.nivel?.3:0}[e.id]||0)
      +(p.objetivo==='fuerza'?(e.eq.includes('barra')?-1:0):(e.fz?1.5:0))+(p.nivel===0&&e.eq.includes('barra')&&e.k==='c'?.6:0);
    const e=c2.sort((a,b)=>nota(a)-nota(b))[0];
    usados[e.id]=(usados[e.id]||0)+1;
